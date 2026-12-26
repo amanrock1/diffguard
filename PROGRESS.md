@@ -6,35 +6,49 @@ Updated: 2026-12-26
 
 | # | Feature | Status |
 |---|---------|--------|
-| 1 | Paste a PR link and get a review | Starter code exists (CLI); not yet run end to end |
-| 2 | Automatic review on PR open, inline comments | Not started (line mapping in `app/diff.py` is groundwork) |
+| 1 | Paste a PR link and get a review | **CLI done** (phase 1); run on a real public PR. Web form comes later |
+| 2 | Automatic review on PR open, inline comments | Not started (exact added-line numbers ready from phase 1) |
 | 3 | RAG over the repository | Not started |
-| 4 | Bug and security checks with severity and fix | Partial: prompt and `Finding` model in `app/review.py` |
+| 4 | Bug and security checks with severity and fix | Partial: single prompt, validated `Finding` with severity and suggestion |
 | 5 | Verification pass to filter false alarms | Not started |
 | 6 | Evaluation on real PRs and real bugs | Not started |
 | 7 | Web dashboard: history, cost, latency | Not started |
-| 8 | Tests, CI, Docker, live deployment | Partial: 3 unit tests in `tests/test_core.py`; no CI, Docker or deployment |
-| 9 | README with diagram, learning guide, interview notes | Not started (README is a stub) |
+| 8 | Tests, CI, Docker, live deployment | Partial: 32 offline tests; no CI, Docker or deployment |
+| 9 | README with diagram, learning guide, interview notes | Partial: README setup, `docs/learn/phase-1.md` |
 
 ## Phase 0: project setup (done 2026-12-26)
 
-- Added `CLAUDE.md` (rules and feature list), this file, and set up git.
-- Already in the folder before this phase:
-  - `app/config.py`: reads settings from environment variables
-  - `app/llm.py`: one OpenAI-compatible chat client (httpx)
-  - `app/github.py`: parses a PR URL, fetches changed `.py` files and their patches
-  - `app/diff.py`: numbers patch lines so findings can point at exact new-file lines
-  - `app/review.py`: prompt, `Finding` model, drops findings not on added lines
-  - `app/cli.py`: `python -m app.cli <PR URL>`
-  - `tests/test_core.py`: 3 tests
-- Tests: **not run yet**. No virtual environment exists, and `pydantic` is not installed
-  in the system Python 3.12.10.
+- `CLAUDE.md` (rules, features), `PROGRESS.md`, git on `main`, `.gitattributes` (LF endings).
+- Kept the starter code that was already in the folder.
 
-## Known gaps to fix next
+## Phase 1: CLI review (done 2026-12-26)
 
-- `.env` is never loaded: `app/config.py` reads only real environment variables.
-- The README tells you to set `LLM_API_KEY` in the shell, which breaks the "secrets only in
-  `.env`" rule. Replace that with a `.env.example` file.
-- README title says "pr-reviewer"; the project is DiffGuard.
-- `parse_findings` raises an error if the model's JSON is malformed. It should handle this.
-- `requirements.txt` has no versions pinned.
+Built:
+- `.env` loading in `app/config.py` (standard library only; handles UTF-8, UTF-8 with BOM and UTF-16).
+- `app/retry.py`: retries 429/5xx/network errors, honours `Retry-After` and GitHub's
+  `x-ratelimit-reset`, fails fast with a clear message when the wait is over 60 s.
+- Pagination through GitHub's `Link` header; `.py` files GitHub sends no patch for are reported as skipped.
+- `split_patch`: large diffs go in pieces of about 12,000 characters, with correct line numbers.
+- Tolerant JSON parsing, per-item validation, one repair retry, failed parts reported.
+- Safer errors (setting names, never values) and terminal control characters stripped from output.
+- Pinned dependencies, `.env.example`, README setup steps.
+
+Verified (real output):
+- `python -m pytest -q`: `32 passed`.
+- Guide's own test (`docs/learn/phase-1.md`) against this code: `5 passed`.
+- Real GitHub, real LLM: `python -m app.cli https://github.com/pallets/click/pull/3941`, giving
+  `Reviewed 3 Python file(s), found 0 issue(s).`, exit code 0, 52.1 s.
+- Real rate limit: with GitHub's anonymous limit at 0, the CLI printed
+  `Error: Rate limit reached; it resets in about 779 seconds`, exit code 1.
+
+Not yet shown on real data:
+- A real model reply that contains findings (only covered by fake-LLM tests).
+- Splitting of a real diff over 12,000 characters, and a real GitHub "no patch" file.
+
+## Known gaps / next
+
+- Reviews are slow (about 17 s per file, run one by one). Measure in the dashboard phase;
+  consider running files in parallel.
+- `.env` parser does not support comments after a value (`KEY=value # note`).
+- A PR with more than 3,000 files is cut off by GitHub's API; not handled.
+- GitHub's anonymous limit (60/hour) is shared by your network. Add `GITHUB_TOKEN` to `.env`.

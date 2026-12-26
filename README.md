@@ -1,14 +1,20 @@
-# pr-reviewer
+# DiffGuard
 
-AI code review for Python pull requests.
+AI code review for Python pull requests. Work in progress: see [PROGRESS.md](PROGRESS.md).
 
-## Run (PowerShell)
+## Setup (Windows PowerShell)
 
     python -m venv .venv
     .\.venv\Scripts\Activate.ps1
     pip install -r requirements.txt
+    Copy-Item .env.example .env
+    notepad .env          # fill in your LLM settings; .env is git-ignored
+
+## Use
+
     python -m pytest
-    $env:LLM_BASE_URL = "<OpenAI-compatible base URL>"
-    $env:LLM_MODEL = "<model name>"
-    $env:LLM_API_KEY = "<your key>"
     python -m app.cli https://github.com/OWNER/REPO/pull/NUMBER
+
+## Learn
+
+Each phase has a guide in [docs/learn](docs/learn).

@@ -1,6 +1,6 @@
 import re
 
-HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+HUNK = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
 
 def number_patch(patch: str) -> tuple[str, set[int]]:
@@ -13,7 +13,7 @@ def number_patch(patch: str) -> tuple[str, set[int]]:
     for raw in patch.splitlines():
         match = HUNK.match(raw)
         if match:
-            line = int(match.group(1))
+            line = int(match.group(2))
             out.append(raw)
         elif raw.startswith("-"):
             out.append(f"      {raw}")
@@ -25,3 +25,37 @@ def number_patch(patch: str) -> tuple[str, set[int]]:
             out.append(f"{line:>5} {raw}")
             line += 1
     return "\n".join(out), added
+
+
+def split_patch(patch: str, max_chars: int) -> list[str]:
+    """Split a patch into pieces of about max_chars, so a large diff fits in one LLM request.
+
+    If a hunk is cut in the middle, the next piece starts with a new hunk header
+    giving the current line numbers, so number_patch still numbers it correctly.
+    """
+    pieces, current, size = [], [], 0
+    old = new = 0
+    for raw in patch.splitlines():
+        match = HUNK.match(raw)
+        if match:
+            old, new = int(match.group(1)), int(match.group(2))
+        if current and size + len(raw) + 1 > max_chars:
+            pieces.append("\n".join(current))
+            current, size = [], 0
+            if not match:
+                header = f"@@ -{old} +{new} @@"
+                current, size = [header], len(header) + 1
+        current.append(raw)
+        size += len(raw) + 1
+        if match or raw.startswith("\\"):
+            continue
+        if raw.startswith("+"):
+            new += 1
+        elif raw.startswith("-"):
+            old += 1
+        else:
+            old += 1
+            new += 1
+    if current:
+        pieces.append("\n".join(current))
+    return pieces

@@ -39,5 +39,9 @@ and will be deployed publicly.
 ## Project facts
 
 - Layout: `app/` (package), `tests/` (pytest). Entry point: `python -m app.cli <PR URL>`.
-- Environment variables: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, optional `GITHUB_TOKEN`.
-- Run tests (PowerShell, from the repo root, with the venv active): `python -m pytest`
+- Settings: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, optional `GITHUB_TOKEN`. `app/config.py`
+  loads them from `.env` (real environment variables win). Never read, print or cat `.env`;
+  `.env.example` documents the names.
+- All outgoing HTTP goes through `app/retry.py:send` (rate limits, 5xx, network errors).
+- Tests never touch the network or the real `.env`: fake LLM functions and `httpx.MockTransport`.
+- Run tests (PowerShell, repo root): `.\.venv\Scripts\python.exe -m pytest -q`

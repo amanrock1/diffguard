@@ -22,5 +22,5 @@ def test_parse_pr_url():
 def test_review_drops_comments_outside_the_diff():
     reply = """[{"line": 3, "severity": "high", "title": "t", "explanation": "e", "suggestion": "s"},
                 {"line": 99, "severity": "low", "title": "t", "explanation": "e", "suggestion": "s"}]"""
-    findings = review_files([ChangedFile("m.py", PATCH)], lambda system, user: reply)
-    assert [f.line for f in findings] == [3]
+    review = review_files([ChangedFile("m.py", PATCH)], lambda system, user: reply)
+    assert [f.line for f in review.findings] == [3]
