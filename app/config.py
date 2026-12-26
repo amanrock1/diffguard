@@ -12,6 +12,9 @@ class Settings:
     llm_api_key: str
     llm_model: str
     github_token: str
+    llm_fallback_model: str = ""  # used only when the main model is unavailable
+    llm_timeout: float = 120.0  # seconds to wait for a reply, per attempt
+    llm_max_attempts: int = 3  # per model
 
 
 def read_text(path: Path) -> str:
@@ -42,6 +45,20 @@ def load_env_file(path: Path = ENV_FILE) -> None:
         os.environ.setdefault(key, value)
 
 
+def positive_number(key: str, default, kind):
+    """Read an optional positive int or float setting. The error never shows the value."""
+    raw = os.getenv(key, "").strip()
+    if not raw:
+        return default
+    try:
+        value = kind(raw)
+    except ValueError:
+        value = 0
+    if value <= 0:
+        raise RuntimeError(f"{key} in .env must be a positive {kind.__name__}")
+    return value
+
+
 def load_settings(env_file: Path = ENV_FILE) -> Settings:
     load_env_file(env_file)
     missing = [key for key in REQUIRED if not os.getenv(key)]
@@ -52,4 +69,7 @@ def load_settings(env_file: Path = ENV_FILE) -> Settings:
         llm_api_key=os.environ["LLM_API_KEY"],
         llm_model=os.environ["LLM_MODEL"],
         github_token=os.getenv("GITHUB_TOKEN", ""),
+        llm_fallback_model=os.getenv("LLM_FALLBACK_MODEL", "").strip(),
+        llm_timeout=positive_number("LLM_TIMEOUT", 120.0, float),
+        llm_max_attempts=positive_number("LLM_MAX_ATTEMPTS", 3, int),
     )

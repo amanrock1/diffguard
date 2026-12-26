@@ -2,7 +2,7 @@ import pytest
 
 from app.config import REQUIRED, load_settings
 
-KEYS = (*REQUIRED, "GITHUB_TOKEN")
+KEYS = (*REQUIRED, "GITHUB_TOKEN", "LLM_FALLBACK_MODEL", "LLM_TIMEOUT", "LLM_MAX_ATTEMPTS")
 
 
 @pytest.fixture
@@ -34,6 +34,32 @@ def test_real_environment_wins(tmp_path, clean_env, monkeypatch):
     env.write_text("LLM_BASE_URL=u\nLLM_API_KEY=k\nLLM_MODEL=from-file\n", encoding="utf-8")
     monkeypatch.setenv("LLM_MODEL", "from-env")
     assert load_settings(env).llm_model == "from-env"
+
+
+def test_optional_llm_settings(tmp_path, clean_env):
+    env = tmp_path / ".env"
+    base = "LLM_BASE_URL=u\nLLM_API_KEY=k\nLLM_MODEL=m\n"
+    env.write_text(base, encoding="utf-8")
+    s = load_settings(env)
+    assert (s.llm_fallback_model, s.llm_timeout, s.llm_max_attempts) == ("", 120.0, 3)
+
+
+def test_optional_llm_settings_from_file(tmp_path, clean_env):
+    env = tmp_path / ".env"
+    env.write_text("LLM_BASE_URL=u\nLLM_API_KEY=k\nLLM_MODEL=m\nLLM_FALLBACK_MODEL=b\n"
+                   "LLM_TIMEOUT=45.5\nLLM_MAX_ATTEMPTS=5\n", encoding="utf-8")
+    s = load_settings(env)
+    assert (s.llm_fallback_model, s.llm_timeout, s.llm_max_attempts) == ("b", 45.5, 5)
+
+
+@pytest.mark.parametrize("line", ["LLM_TIMEOUT=soon", "LLM_MAX_ATTEMPTS=0", "LLM_MAX_ATTEMPTS=2.5"])
+def test_bad_numbers_are_named_without_value(tmp_path, clean_env, line):
+    env = tmp_path / ".env"
+    env.write_text(f"LLM_BASE_URL=u\nLLM_API_KEY=k\nLLM_MODEL=m\n{line}\n", encoding="utf-8")
+    key, value = line.split("=")
+    with pytest.raises(RuntimeError, match=key) as error:
+        load_settings(env)
+    assert value not in str(error.value)
 
 
 def test_missing_settings_are_named_but_values_never_shown(tmp_path, clean_env):

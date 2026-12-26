@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from app.retry import RateLimitError, send
+from app.retry import RateLimitError, backoff, send
 
 
 def client_from(*responses):
@@ -46,5 +46,18 @@ def test_plain_403_is_not_retried():
 def test_network_errors_and_5xx_back_off_then_give_up():
     waits = []
     client = client_from(httpx.ConnectError("down"), *[httpx.Response(503)] * 3)
-    assert send(client, "GET", "https://x.test", sleep=waits.append).status_code == 503
-    assert waits == [1, 2.0, 4.0]
+    assert send(client, "GET", "https://x.test", sleep=waits.append, rand=lambda: 0.0).status_code == 503
+    assert waits == [1, 2, 4]
+
+
+def test_timeout_is_retried_and_raised_after_last_attempt():
+    waits = []
+    client = client_from(*[httpx.ReadTimeout("The read operation timed out")] * 3)
+    with pytest.raises(httpx.ReadTimeout):
+        send(client, "GET", "https://x.test", attempts=3, sleep=waits.append, rand=lambda: 0.5)
+    assert waits == [1.5, 2.5]
+
+
+def test_backoff_jitter_stays_within_one_second():
+    assert backoff(3, rand=lambda: 0.0) == 8
+    assert 8 <= backoff(3) < 9

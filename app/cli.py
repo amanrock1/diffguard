@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
         files, skipped = fetch_python_files(args[0], settings.github_token)
         review = review_files(files, partial(chat, settings))
     except (ValueError, RuntimeError, httpx.HTTPError) as error:
-        print(f"Error: {error}", file=sys.stderr)
+        print(f"Error: {clean(str(error))}", file=sys.stderr)
         return 1
 
     print(f"Reviewed {len(files)} Python file(s), found {len(review.findings)} issue(s).")

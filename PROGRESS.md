@@ -13,7 +13,7 @@ Updated: 2026-12-26
 | 5 | Verification pass to filter false alarms | Not started |
 | 6 | Evaluation on real PRs and real bugs | Not started |
 | 7 | Web dashboard: history, cost, latency | Not started |
-| 8 | Tests, CI, Docker, live deployment | Partial: 32 offline tests; no CI, Docker or deployment |
+| 8 | Tests, CI, Docker, live deployment | Partial: 45 offline tests; no CI, Docker or deployment |
 | 9 | README with diagram, learning guide, interview notes | Partial: README setup, `docs/learn/phase-1.md` |
 
 ## Phase 0: project setup (done 2026-12-26)
@@ -45,7 +45,32 @@ Not yet shown on real data:
 - A real model reply that contains findings (only covered by fake-LLM tests).
 - Splitting of a real diff over 12,000 characters, and a real GitHub "no patch" file.
 
+## Phase 1 fix: LLM timeouts and fallback (2026-12-26)
+
+Root cause of "Could not reach the LLM server" on PR 3929: the provider was overloaded.
+Requests hit `httpx.ReadTimeout` after 120 s or got `HTTP 503` ("This model is currently
+experiencing high demand"). The connection itself always worked. The old message hid the
+`ReadTimeout`.
+
+Built: precise, redacted LLM errors; backoff with jitter; optional `LLM_FALLBACK_MODEL`,
+`LLM_TIMEOUT`, `LLM_MAX_ATTEMPTS`.
+
+Verified (real output):
+- `python -m pytest -q`: `45 passed`.
+- Real run on PR 3929, no fallback configured, after 185.8 s with exit code 1:
+  `Error: LLM unavailable. main model: HTTP 503: This model is currently experiencing high
+  demand. Spikes in demand are usually temporary. Please try again later., 3 attempt(s).
+  Set LLM_FALLBACK_MODEL in .env to try another model`
+
+Not yet verified on real data:
+- A successful review of PR 3929 (the provider was still overloaded).
+- The fallback model (needs `LLM_FALLBACK_MODEL` in `.env`; only covered by fake-server tests).
+
 ## Known gaps / next
+
+- One unavailable file part stops the whole review, losing results from other files.
+  Option: record it as failed and continue.
+- No progress output during retries: the CLI is silent for minutes when the provider is slow.
 
 - Reviews are slow (about 17 s per file, run one by one). Measure in the dashboard phase;
   consider running files in parallel.
