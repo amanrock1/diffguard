@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from app.github import fetch_python_files
+from app.github import fetch_python_files, get, make_client
 from app.retry import RateLimitError
 
 URL = "https://github.com/o/r/pull/5"
@@ -45,6 +45,15 @@ def test_rate_limit_without_token_suggests_one(monkeypatch):
     limited = httpx.Response(403, headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": "9999999999"})
     with pytest.raises(RateLimitError, match="GITHUB_TOKEN"):
         fetch_python_files(URL, transport=httpx.MockTransport(lambda r: limited))
+
+
+def test_invalid_token_is_never_quoted():
+    def handler(request):
+        raise httpx.LocalProtocolError("Illegal header value b'Bearer gh-secret\\n'")
+
+    with pytest.raises(RuntimeError, match="GITHUB_TOKEN") as error:
+        get(make_client("t", httpx.MockTransport(handler)), "https://x.test", sleep=lambda s: None)
+    assert "gh-secret" not in str(error.value)
 
 
 def test_missing_pr_gives_clear_error():

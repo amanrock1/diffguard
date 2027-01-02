@@ -38,6 +38,14 @@ def test_long_rate_limit_stops_with_clear_error():
         send(client_from(limited), "GET", "https://x.test", sleep=lambda s: None, clock=lambda: 1000)
 
 
+def test_github_burst_limit_is_retried():
+    waits = []
+    limited = httpx.Response(403, headers={"x-ratelimit-remaining": "4000", "retry-after": "30"})
+    assert send(client_from(limited, httpx.Response(200)), "GET", "https://x.test",
+                sleep=waits.append).status_code == 200
+    assert waits == [30.0]
+
+
 def test_plain_403_is_not_retried():
     client = client_from(httpx.Response(403))
     assert send(client, "GET", "https://x.test", sleep=lambda s: 1 / 0).status_code == 403

@@ -2,7 +2,8 @@ import pytest
 
 from app.config import REQUIRED, load_settings
 
-KEYS = (*REQUIRED, "GITHUB_TOKEN", "LLM_FALLBACK_MODEL", "LLM_TIMEOUT", "LLM_MAX_ATTEMPTS")
+KEYS = (*REQUIRED, "GITHUB_TOKEN", "LLM_FALLBACK_MODEL", "LLM_TIMEOUT", "LLM_MAX_ATTEMPTS",
+        "LLM_FALLBACK_BASE_URL", "LLM_FALLBACK_API_KEY", "LLM_CONCURRENCY", "LLM_MAX_TOKENS")
 
 
 @pytest.fixture
@@ -27,6 +28,13 @@ def test_reads_files_saved_by_powershell(tmp_path, clean_env, encoding):
     env = tmp_path / ".env"
     env.write_text("LLM_BASE_URL=u\nLLM_API_KEY=k\nLLM_MODEL=m\n", encoding=encoding)
     assert load_settings(env).llm_base_url == "u"
+
+
+def test_stray_spaces_and_newlines_are_removed(tmp_path, clean_env, monkeypatch):
+    for key in KEYS[:4]:
+        monkeypatch.setenv(key, f" {key.lower()}\n")
+    s = load_settings(tmp_path / "missing")
+    assert (s.llm_base_url, s.llm_api_key, s.llm_model, s.github_token) == tuple(k.lower() for k in KEYS[:4])
 
 
 def test_real_environment_wins(tmp_path, clean_env, monkeypatch):

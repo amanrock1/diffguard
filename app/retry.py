@@ -14,8 +14,10 @@ class RateLimitError(RuntimeError):
 def is_rate_limited(response: httpx.Response) -> bool:
     if response.status_code in RETRY_STATUSES:
         return True
-    # GitHub reports an exhausted rate limit as 403 with zero requests remaining.
-    return response.status_code == 403 and response.headers.get("x-ratelimit-remaining") == "0"
+    # GitHub uses 403 for its limits: zero requests remaining (hourly limit), or a
+    # Retry-After header (too many requests in a short time).
+    headers = response.headers
+    return response.status_code == 403 and (headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers)
 
 
 def backoff(attempt: int, rand=random.random) -> float:

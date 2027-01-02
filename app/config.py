@@ -15,6 +15,10 @@ class Settings:
     llm_fallback_model: str = ""  # used only when the main model is unavailable
     llm_timeout: float = 120.0  # seconds to wait for a reply, per attempt
     llm_max_attempts: int = 3  # per model
+    llm_fallback_base_url: str = ""  # empty means the same server as the main model
+    llm_fallback_api_key: str = ""
+    llm_concurrency: int = 3  # how many diff parts are reviewed at the same time
+    llm_max_tokens: int = 4096  # longest reply; stops a model that repeats itself forever
 
 
 def read_text(path: Path) -> str:
@@ -61,15 +65,19 @@ def positive_number(key: str, default, kind):
 
 def load_settings(env_file: Path = ENV_FILE) -> Settings:
     load_env_file(env_file)
-    missing = [key for key in REQUIRED if not os.getenv(key)]
+    missing = [key for key in REQUIRED if not os.getenv(key, "").strip()]
     if missing:
         raise RuntimeError(f"Add these to your .env file: {', '.join(missing)}")
     return Settings(
-        llm_base_url=os.environ["LLM_BASE_URL"].rstrip("/"),
-        llm_api_key=os.environ["LLM_API_KEY"],
-        llm_model=os.environ["LLM_MODEL"],
-        github_token=os.getenv("GITHUB_TOKEN", ""),
+        llm_base_url=os.environ["LLM_BASE_URL"].strip().rstrip("/"),
+        llm_api_key=os.environ["LLM_API_KEY"].strip(),
+        llm_model=os.environ["LLM_MODEL"].strip(),
+        github_token=os.getenv("GITHUB_TOKEN", "").strip(),
         llm_fallback_model=os.getenv("LLM_FALLBACK_MODEL", "").strip(),
         llm_timeout=positive_number("LLM_TIMEOUT", 120.0, float),
         llm_max_attempts=positive_number("LLM_MAX_ATTEMPTS", 3, int),
+        llm_fallback_base_url=os.getenv("LLM_FALLBACK_BASE_URL", "").strip().rstrip("/"),
+        llm_fallback_api_key=os.getenv("LLM_FALLBACK_API_KEY", "").strip(),
+        llm_concurrency=positive_number("LLM_CONCURRENCY", 3, int),
+        llm_max_tokens=positive_number("LLM_MAX_TOKENS", 4096, int),
     )

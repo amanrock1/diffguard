@@ -3,6 +3,12 @@ import re
 HUNK = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
 
+def patch_lines(patch: str) -> list[str]:
+    """Split on newlines only. str.splitlines also splits on form feeds and other rare
+    characters that Python source may contain, which would shift every later line number."""
+    return [line.removesuffix("\r") for line in patch.removesuffix("\n").split("\n")]
+
+
 def number_patch(patch: str) -> tuple[str, set[int]]:
     """Prefix each line with its line number in the new file.
 
@@ -10,7 +16,7 @@ def number_patch(patch: str) -> tuple[str, set[int]]:
     GitHub only accepts inline comments on lines that are part of the diff.
     """
     out, added, line = [], set(), 0
-    for raw in patch.splitlines():
+    for raw in patch_lines(patch):
         match = HUNK.match(raw)
         if match:
             line = int(match.group(2))
@@ -35,7 +41,7 @@ def split_patch(patch: str, max_chars: int) -> list[str]:
     """
     pieces, current, size = [], [], 0
     old = new = 0
-    for raw in patch.splitlines():
+    for raw in patch_lines(patch):
         match = HUNK.match(raw)
         if match:
             old, new = int(match.group(1)), int(match.group(2))

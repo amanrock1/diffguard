@@ -1,4 +1,4 @@
-from app.diff import number_patch, split_patch
+from app.diff import number_patch, patch_lines, split_patch
 
 BIG = "\n".join(
     ["@@ -10,40 +10,45 @@ def f():"]
@@ -16,6 +16,12 @@ def numbered_lines(pieces):
         text, _ = number_patch(piece)
         lines += [line for line in text.splitlines() if not line.startswith("@@")]
     return lines
+
+
+def test_form_feed_does_not_shift_line_numbers():
+    text, added = number_patch("@@ -1 +1,3 @@\n+a = 1\n+\x0c\n+b = 2\r\n")
+    assert added == {1, 2, 3} and text.endswith("    3 +b = 2")
+    assert patch_lines("a\x0cb\nc") == ["a\x0cb", "c"]
 
 
 def test_small_patch_stays_whole():
