@@ -1,0 +1,422 @@
+{
+ "BerriAI-litellm-62757": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "The only listed line is docstring text, not the code that wrongly marks the request as already cached."
+ },
+ "BerriAI-litellm-62663": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "When the forwarding parent no longer has an include_subpath entry, 'not parents' treats the route as closed, so a fully public child path wrongly returns 401."
+ },
+ "BerriAI-litellm-58687": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "Rejected: the session split comes from outgoing calls not carrying the original caller's id, which the fix solves with a new tracestate header; the listed lines only store the incoming trace id and are not clearly the fault."
+ },
+ "vllm-project-vllm-76093": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The start function returns early when timeout detection is off, so the separately requested termination dumps are never written because only the no-op watchdog exists."
+ },
+ "vllm-project-vllm-75111": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Zero-point orientation is guessed from row counts alone, so a square packed tensor is never transposed and weights are silently dequantized wrongly."
+ },
+ "home-assistant-core-198791": {
+  "ok": false,
+  "visible": "diff",
+  "reason": "Rejected: the fix only changes type annotations to satisfy mypy and the values sent at runtime stay the same."
+ },
+ "vllm-project-vllm-74254": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "When no GPU qualifies, the index stays -1 and the expert is appended to the last GPU, overfilling it and corrupting the placement."
+ },
+ "ray-project-ray-67917": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "KV-aware engines always create a lifecycle publisher whose start imports the optional dynamo package, so engine startup crashes when it is not installed."
+ },
+ "sqlfluff-sqlfluff-9469": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "Rejected: the hang on early generator close is real, but the listed lines are only docstring text and the faulty code is in another file."
+ },
+ "apache-superset-46795": {
+  "ok": false,
+  "visible": "unclear",
+  "reason": "The fix only adds a type-checker ignore comment; runtime behaviour is unchanged."
+ },
+ "ray-project-ray-68535": {
+  "ok": false,
+  "visible": "outside",
+  "reason": "Rejected: the import failure only happens in the documentation build, where ray._raylet is mocked; real runtime behaviour was not wrong."
+ },
+ "celery-celery-11072": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "The chord completion check looks for a stored result under every header entry's id, but a nested group stores none under its own id, so such chords stay pending forever."
+ },
+ "ray-project-ray-67143": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "Cleanup already depended on completed map handles before this PR, so the directory leak on cancellation was not introduced by it."
+ },
+ "apache-superset-45893": {
+  "ok": false,
+  "visible": "outside",
+  "reason": "Rejected: the fix only drops a type annotation to satisfy mypy in a testing kit."
+ },
+ "huggingface-datasets-9073": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "A misplaced parenthesis passes download_config to str.join instead of the path constructor, so globbing remote paths raises TypeError."
+ },
+ "sqlfluff-sqlfluff-9212": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "Registering ICU and LIBC as Postgres keywords makes rule RF04 wrongly flag ordinary columns with those names."
+ },
+ "sympy-sympy-30882": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The sign of an expression is inferred from its derivative sign plus one endpoint without checking continuity, giving wrong signs when there is a pole or jump."
+ },
+ "scipy-scipy-26540": {
+  "ok": false,
+  "visible": "diff",
+  "reason": "Rejected: the fix is a lint change that only moves a space between two parts of an error message."
+ },
+ "getsentry-sentry-128392": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "The fix is planned removal of a temporary exception that became unnecessary, not a bug repair."
+ },
+ "apache-superset-45467": {
+  "ok": false,
+  "visible": "unclear",
+  "reason": "Rejected: dividing by the signed base was already there before this PR, which only re-indented the formula while adding Decimal handling."
+ },
+ "astropy-astropy-20383": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The initial guess for the second reference pixel subtracts the reference latitude from longitude instead of latitude, giving a wrong starting value for the WCS fit."
+ },
+ "home-assistant-core-183266": {
+  "ok": true,
+  "visible": "outside",
+  "reason": "The input-list probe catches only SOAPError, but TVs lacking that service raise HTTPError, so a TV that is on gets reported as off."
+ },
+ "pydata-xarray-11696": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "Subtracting the pad count gives negative rolling argmin/argmax indices when a real value ties with the padding value and the padding is selected."
+ },
+ "celery-celery-10769": {
+  "ok": true,
+  "visible": "unclear",
+  "reason": "Relative daily schedules now add elapsed seconds before rounding down to the day, so across a DST rollback the deadline lands on the same day and the task is immediately due again."
+ },
+ "getsentry-sentry-125717": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The absolute path is no longer tried when the code mapping has an empty stack root, so frames that used to map now return nothing."
+ },
+ "numpy-numpy-26214": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "Raw arguments go straight to nditer, which reads None as a request to allocate an output, so broadcast_arrays returns uninitialised memory for a None input."
+ },
+ "zulip-zulip-40203": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Any table containing another table is treated as page layout, so real data tables with a nested table in one cell lose their columns when converted to Markdown."
+ },
+ "python-cpython-157393": {
+  "ok": false,
+  "visible": "outside",
+  "reason": "This is a Windows compile failure in generated C code, not incorrect runtime behaviour."
+ },
+ "home-assistant-core-181133": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "Rejected as unsure: an extra argument is passed to a helper after a stale-branch merge, but the text never shows the helper's signature or a runtime failure, and the fix is marked as code quality."
+ },
+ "huggingface-transformers-48338": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "Rejected: debug prints in a CI helper script broke a CI job, which is test infrastructure rather than product behaviour, and the text does not show how the output causes the failure."
+ },
+ "pola-rs-polars-28757": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "The fix adds back an engine option and refactors monitoring setup; it is a feature change, not a repair of faulty behaviour."
+ },
+ "astropy-astropy-20150": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "Sorting through argsort/lexsort on the raw sortable arrays ignores masks, so masked rows are ordered by hidden values, and Masked columns raise TypeError."
+ },
+ "pydantic-pydantic-13573": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Bare MutableSequence is mapped to the generic sequence schema instead of the list schema, so strings and tuples are wrongly accepted unchanged."
+ },
+ "streamlit-streamlit-16207": {
+  "ok": true,
+  "visible": "outside",
+  "reason": "The size-limiting wrapper reads the raw request channel, so an upload hangs forever if middleware has already read and cached the body."
+ },
+ "pola-rs-polars-28442": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Replacing from_arrow(batch, schema_overrides=...) with DataFrame(batch) silently drops the user's schema overrides for Arrow-based drivers."
+ },
+ "scikit-learn-scikit-learn-33959": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "The helper returns a narwhals wrapper instead of the original dataframe, so cross-validation tools hand estimators an unexpected type."
+ },
+ "scipy-scipy-25724": {
+  "ok": false,
+  "visible": "outside",
+  "reason": "The change is a small loss of floating-point precision noticed mainly through an ill-conditioned flaky test, not a clear functional bug."
+ },
+ "matplotlib-matplotlib-30597": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "get_clim reads self.colorizer, which a plain ScalarMappable does not have, so it raises AttributeError instead of using self._colorizer."
+ },
+ "apache-airflow-69915": {
+  "ok": false,
+  "visible": "unclear",
+  "reason": "Rejected: the later change is a refactor that moves duplicated lookup code into a shared module with no behaviour change intended."
+ },
+ "astropy-astropy-19228": {
+  "ok": true,
+  "visible": "outside",
+  "reason": "Reading only key-suffixed distortion keywords makes alternate WCSs in existing HST files, and unpickled alternate WCSs, silently lose their distortion correction."
+ },
+ "spack-spack-52627": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "Rejected: the real fault is a missing env_path update in main.py's duplicate activation code; the listed line in activate() is itself correct."
+ },
+ "huggingface-transformers-46850": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "Block ids are padded to the size of cache layer 0 while the sliding mask is built for the first full-attention layer, so the lengths differ for long static caches and indexing goes out of bounds or the mask has the wrong shape."
+ },
+ "spack-spack-52577": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The new audit check queries the build system on a non-concrete spec and fails wrongly, and its message lacks the f prefix so the package name is never filled in."
+ },
+ "python-cpython-151848": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "The new grab/focus helper calls focus_get and grab_current, which raise KeyError when a window not created by tkinter holds the focus or grab."
+ },
+ "apache-airflow-67721": {
+  "ok": true,
+  "visible": "outside",
+  "reason": "One limited query branch per Dag makes the database scan the global run_after index for Dags with old or no runs, so the Dags page takes tens of seconds on large skewed tables."
+ },
+ "pytest-dev-pytest-14210": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "The skip fixture is registered by node id string instead of by node, so it does not run ahead of inherited setup and skipped classes error out."
+ },
+ "scikit-learn-scikit-learn-33971": {
+  "ok": true,
+  "visible": "outside",
+  "reason": "The pandas branch is also entered for a narwhals DataFrame backed by pandas, but then uses pandas-only attributes on the wrapper and errors."
+ },
+ "aio-libs-aiohttp-7679": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The quoted-value part of the Forwarded regex is greedy, so the first quoted value swallows all later pairs up to the last quote in the element."
+ },
+ "huggingface-diffusers-13564": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Flipping the whole sequence to front-align the tokens also reverses the order of tokens and registers, degrading model output."
+ },
+ "scikit-learn-scikit-learn-31127": {
+  "ok": true,
+  "visible": "outside",
+  "reason": "The branch accepts series but calls narwhals from_native without allow_series=True, so series-like input such as a pyarrow ChunkedArray raises."
+ },
+ "huggingface-datasets-8175": {
+  "ok": true,
+  "visible": "unclear",
+  "reason": "Encoding, errors and newline are sent to fsspec as storage options and not to the file open call, so they are ignored for text files or crash HTTP requests."
+ },
+ "pallets-click-3126": {
+  "ok": true,
+  "visible": "unclear",
+  "reason": "Completion fields are joined with newlines, but fish already splits command output on newlines, so each record is broken apart and completion stops working."
+ },
+ "pandas-dev-pandas-65198": {
+  "ok": false,
+  "visible": "outside",
+  "reason": "Rejected: the fix only rewrites an equivalent type check so mypy can narrow the type."
+ },
+ "python-poetry-poetry-10792": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Two Path.resolve calls run for every installed file, which raised a sample project's install time from about 8 to 13 seconds."
+ },
+ "apache-airflow-63986": {
+  "ok": false,
+  "visible": "diff",
+  "reason": "The new condition is always true, but the mocks were already applied unconditionally before, so the faulty behaviour was not introduced here."
+ },
+ "psf-black-5039": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "The default worker count is the raw CPU count, which exceeds the Windows process pool limit of 61 and makes blackd crash at startup on large machines."
+ },
+ "PrefectHQ-prefect-21053": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "Rejected: in the culprit's code custom headers are not loaded into the headers dict at all, so the listed condition is not overwriting anything there and the described overwrite seems to depend on code added later."
+ },
+ "PrefectHQ-prefect-20508": {
+  "ok": false,
+  "visible": "outside",
+  "reason": "The crash on flow names with surrounding spaces is real, but the listed line is just the final return, not where the unsafe name is put into a header."
+ },
+ "scipy-scipy-24501": {
+  "ok": false,
+  "visible": "diff",
+  "reason": "Rejected: the fix only balances backticks in a documentation note and an error message."
+ },
+ "python-cpython-144047": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "The caller's timeout goes unclamped to poll and kqueue, so very large or infinite timeouts that used to work now raise OverflowError or TypeError."
+ },
+ "zulip-zulip-36208": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "The guard skips bots and self-edits but not deactivated users, so notifying a just-deactivated user raises an exception."
+ },
+ "matplotlib-matplotlib-30591": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The new __del__ assumes __init__ finished, so a widget whose construction failed raises AttributeError during garbage collection."
+ },
+ "PrefectHQ-prefect-19722": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "Each monitor loop enqueues a marking task without a deduplication key, so a backlog queues the same run many times and emits repeated Late events."
+ },
+ "spack-spack-51626": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "Sharing one effect function across all dependencies makes the cache ignore the dependency type, so distinct dependencies are merged with wrong types."
+ },
+ "celery-celery-9953": {
+  "ok": true,
+  "visible": "outside",
+  "reason": "The database connection pool is closed in every worker mode, although outside prefork it is shared by concurrent tasks in the same process."
+ },
+ "Lightning-AI-pytorch-lightning-21071": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Each rank decides from its own clock whether to start time-based validation, so ranks can disagree and distributed training deadlocks."
+ },
+ "networkx-networkx-8056": {
+  "ok": false,
+  "visible": "diff",
+  "reason": "With a source node, the old code also followed edges to nodes that cannot reach the source, so the core wrong result predates this PR."
+ },
+ "python-mypy-19118": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Revealed types are recovered by splitting message text on quotes and commas, which breaks types that contain commas or quotes and prints wrong combined types."
+ },
+ "pypa-pip-13343": {
+  "ok": false,
+  "visible": "diff",
+  "reason": "Rejected: the fix only removes quotes around a return annotation to satisfy the linter."
+ },
+ "python-mypy-18696": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The search for ignore files climbs past the top of the git working tree, so an unrelated parent .gitignore can silently exclude the whole project."
+ },
+ "python-poetry-poetry-10021": {
+  "ok": false,
+  "visible": "outside",
+  "reason": "Rejected as unsure: joined short options were mishandled, but the text does not show that the listed lines cause it, and most of them were removed by a wider rewrite."
+ },
+ "matplotlib-matplotlib-29399": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Row lines and column lines are concatenated into one array although their lengths differ when the grid is not square, so plot_wireframe fails on such data."
+ },
+ "sphinx-doc-sphinx-13195": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "Modules are executed directly without being stored in sys.modules, so each lookup runs them again and wastes time and memory."
+ },
+ "pydata-xarray-9881": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "Rejected: the same var.data check existed before this PR, which only reformatted it into a conditional expression, so the listed line did not introduce the slowdown."
+ },
+ "networkx-networkx-7739": {
+  "ok": false,
+  "visible": "unclear",
+  "reason": "Rejected: labels on arc and angle edges already failed before this change because the old code also unpacked exactly three path vertices, and the later change adds support for those styles."
+ },
+ "fastapi-fastapi-12134": {
+  "ok": true,
+  "visible": "repo",
+  "reason": "Form fields sent as empty strings and treated as missing are added back from the raw body, so optional fields fail validation instead of using None."
+ },
+ "getsentry-sentry-69211": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "An extra outer sorted() reorders candidates by user id after the score sort, so the top owners are chosen by id instead of score."
+ },
+ "python-mypy-17027": {
+  "ok": false,
+  "visible": "diff",
+  "reason": "Rejected: the fix only removes an unreachable branch and simplifies the code, with no wrong behaviour at runtime."
+ },
+ "pydantic-pydantic-8572": {
+  "ok": false,
+  "visible": "diff",
+  "reason": "The listed line is only a docstring, and signatures already used alias rather than validation_alias before this PR."
+ },
+ "pylint-dev-pylint-9122": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The skipped file count is taken from the number of modules without docstrings, so the reported number is wrong."
+ },
+ "pandas-dev-pandas-44238": {
+  "ok": true,
+  "visible": "unclear",
+  "reason": "Element access is validated with the insert-position check, which allows an index equal to the length, so an out-of-range read returns the fill value instead of raising IndexError."
+ },
+ "pylint-dev-pylint-4666": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "The code reads .name from every assignment target in the loop, which crashes when a target is a subscript or attribute."
+ },
+ "sympy-sympy-16770": {
+  "ok": true,
+  "visible": "diff",
+  "reason": "An absolute 1e-12 zero test in the rank computation treats small exact nonzero values as zero, so affine rank is wrong for small coordinates."
+ },
+ "pypa-setuptools-1180": {
+  "ok": false,
+  "visible": "repo",
+  "reason": "Rejected: the later change only removes methods that duplicate ones in distutils and repairs no faulty behaviour."
+ }
+}

@@ -1,0 +1,1274 @@
+[
+ {
+  "id": "BerriAI-litellm-62757",
+  "culprit": "https://github.com/BerriAI/litellm/pull/62757",
+  "fix": "https://github.com/BerriAI/litellm/pull/62940",
+  "culprit_merged": "2026-12-31",
+  "added_lines": 45,
+  "bug_lines": {
+   "litellm/rust_bridge/host/cache.py": [
+    247
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "BerriAI-litellm-62663",
+  "culprit": "https://github.com/BerriAI/litellm/pull/62663",
+  "fix": "https://github.com/BerriAI/litellm/pull/62949",
+  "culprit_merged": "2026-12-31",
+  "added_lines": 40,
+  "bug_lines": {
+   "litellm/proxy/auth/auth_utils.py": [
+    159,
+    161,
+    164,
+    166
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "BerriAI-litellm-58687",
+  "culprit": "https://github.com/BerriAI/litellm/pull/58687",
+  "fix": "https://github.com/BerriAI/litellm/pull/62971",
+  "culprit_merged": "2026-12-31",
+  "added_lines": 185,
+  "bug_lines": {
+   "litellm/integrations/otel/plumbing/named_trace.py": [
+    337,
+    339
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "vllm-project-vllm-76093",
+  "culprit": "https://github.com/vllm-project/vllm/pull/76093",
+  "fix": "https://github.com/vllm-project/vllm/pull/78353",
+  "culprit_merged": "2026-12-25",
+  "added_lines": 95,
+  "bug_lines": {
+   "vllm/utils/watch_dog.py": [
+    217,
+    218,
+    222
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "vllm-project-vllm-75111",
+  "culprit": "https://github.com/vllm-project/vllm/pull/75111",
+  "fix": "https://github.com/vllm-project/vllm/pull/76268",
+  "culprit_merged": "2026-12-21",
+  "added_lines": 185,
+  "bug_lines": {
+   "vllm/model_executor/kernels/linear/mixed_precision/pytorch.py": [
+    128,
+    129,
+    130,
+    132
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "home-assistant-core-198791",
+  "culprit": "https://github.com/home-assistant/core/pull/198791",
+  "fix": "https://github.com/home-assistant/core/pull/198900",
+  "culprit_merged": "2026-12-17",
+  "added_lines": 216,
+  "bug_lines": {
+   "homeassistant/components/imou/light.py": [
+    190,
+    209,
+    212
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "vllm-project-vllm-74254",
+  "culprit": "https://github.com/vllm-project/vllm/pull/74254",
+  "fix": "https://github.com/vllm-project/vllm/pull/75078",
+  "culprit_merged": "2026-12-16",
+  "added_lines": 375,
+  "bug_lines": {
+   "vllm/distributed/eplb/policy/lpt_2d.py": [
+    49,
+    58
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "ray-project-ray-67917",
+  "culprit": "https://github.com/ray-project/ray/pull/67917",
+  "fix": "https://github.com/ray-project/ray/pull/69290",
+  "culprit_merged": "2026-12-15",
+  "added_lines": 471,
+  "bug_lines": {
+   "python/ray/llm/_internal/serve/engines/vllm/vllm_engine.py": [
+    363
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "sqlfluff-sqlfluff-9469",
+  "culprit": "https://github.com/sqlfluff/sqlfluff/pull/9469",
+  "fix": "https://github.com/sqlfluff/sqlfluff/pull/9601",
+  "culprit_merged": "2026-12-12",
+  "added_lines": 275,
+  "bug_lines": {
+   "src/sqlfluff/core/templaters/base.py": [
+    654,
+    655
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "apache-superset-46795",
+  "culprit": "https://github.com/apache/superset/pull/46795",
+  "fix": "https://github.com/apache/superset/pull/46962",
+  "culprit_merged": "2026-12-04",
+  "added_lines": 114,
+  "bug_lines": {
+   "superset/daos/security.py": [
+    66
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "ray-project-ray-68535",
+  "culprit": "https://github.com/ray-project/ray/pull/68535",
+  "fix": "https://github.com/ray-project/ray/pull/68789",
+  "culprit_merged": "2026-12-02",
+  "added_lines": 54,
+  "bug_lines": {
+   "python/ray/data/_internal/cluster_autoscaler/default_autoscaling_coordinator.py": [
+    831,
+    843
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "celery-celery-11072",
+  "culprit": "https://github.com/celery/celery/pull/11072",
+  "fix": "https://github.com/celery/celery/pull/11186",
+  "culprit_merged": "2026-11-28",
+  "added_lines": 189,
+  "bug_lines": {
+   "celery/backends/base.py": [
+    1436,
+    1437,
+    1458
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "ray-project-ray-67143",
+  "culprit": "https://github.com/ray-project/ray/pull/67143",
+  "fix": "https://github.com/ray-project/ray/pull/68522",
+  "culprit_merged": "2026-11-20",
+  "added_lines": 86,
+  "bug_lines": {
+   "python/ray/data/_internal/execution/operators/shuffle_operators/disk_shuffle_reduce_operator.py": [
+    268
+   ],
+   "python/ray/data/_internal/execution/operators/shuffle_operators/disk_shuffle_runtime.py": [
+    439,
+    441,
+    442,
+    443,
+    444
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "apache-superset-45893",
+  "culprit": "https://github.com/apache/superset/pull/45893",
+  "fix": "https://github.com/apache/superset/pull/46359",
+  "culprit_merged": "2026-11-18",
+  "added_lines": 51,
+  "bug_lines": {
+   "superset-core/src/superset_core/semantic_layers/testing.py": [
+    136
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "huggingface-datasets-9073",
+  "culprit": "https://github.com/huggingface/datasets/pull/9073",
+  "fix": "https://github.com/huggingface/datasets/pull/9290",
+  "culprit_merged": "2026-11-18",
+  "added_lines": 23,
+  "bug_lines": {
+   "src/datasets/utils/file_utils.py": [
+    1163
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "sqlfluff-sqlfluff-9212",
+  "culprit": "https://github.com/sqlfluff/sqlfluff/pull/9212",
+  "fix": "https://github.com/sqlfluff/sqlfluff/pull/9223",
+  "culprit_merged": "2026-11-16",
+  "added_lines": 92,
+  "bug_lines": {
+   "src/sqlfluff/dialects/dialect_postgres_keywords.py": [
+    964,
+    974
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "sympy-sympy-30882",
+  "culprit": "https://github.com/sympy/sympy/pull/30882",
+  "fix": "https://github.com/sympy/sympy/pull/30986",
+  "culprit_merged": "2026-10-29",
+  "added_lines": 58,
+  "bug_lines": {
+   "sympy/core/exprtools.py": [
+    49,
+    50,
+    160,
+    163,
+    175
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "scipy-scipy-26540",
+  "culprit": "https://github.com/scipy/scipy/pull/26540",
+  "fix": "https://github.com/scipy/scipy/pull/26545",
+  "culprit_merged": "2026-10-28",
+  "added_lines": 3,
+  "bug_lines": {
+   "scipy/spatial/distance/_distance.py": [
+    221,
+    222
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "getsentry-sentry-128392",
+  "culprit": "https://github.com/getsentry/sentry/pull/128392",
+  "fix": "https://github.com/getsentry/sentry/pull/128607",
+  "culprit_merged": "2026-10-26",
+  "added_lines": 21,
+  "bug_lines": {
+   "src/sentry/backup/dependencies.py": [
+    483,
+    485,
+    486
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "apache-superset-45467",
+  "culprit": "https://github.com/apache/superset/pull/45467",
+  "fix": "https://github.com/apache/superset/pull/47375",
+  "culprit_merged": "2026-10-22",
+  "added_lines": 10,
+  "bug_lines": {
+   "superset/utils/pandas_postprocessing/compare.py": [
+    76
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "astropy-astropy-20383",
+  "culprit": "https://github.com/astropy/astropy/pull/20383",
+  "fix": "https://github.com/astropy/astropy/pull/20706",
+  "culprit_merged": "2026-10-16",
+  "added_lines": 54,
+  "bug_lines": {
+   "astropy/wcs/utils.py": [
+    1250
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "home-assistant-core-183266",
+  "culprit": "https://github.com/home-assistant/core/pull/183266",
+  "fix": "https://github.com/home-assistant/core/pull/189767",
+  "culprit_merged": "2026-10-16",
+  "added_lines": 51,
+  "bug_lines": {
+   "homeassistant/components/panasonic_viera/__init__.py": [
+    207
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "pydata-xarray-11696",
+  "culprit": "https://github.com/pydata/xarray/pull/11696",
+  "fix": "https://github.com/pydata/xarray/pull/11900",
+  "culprit_merged": "2026-10-11",
+  "added_lines": 45,
+  "bug_lines": {
+   "xarray/computation/rolling.py": [
+    790
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "celery-celery-10769",
+  "culprit": "https://github.com/celery/celery/pull/10769",
+  "fix": "https://github.com/celery/celery/pull/10818",
+  "culprit_merged": "2026-10-06",
+  "added_lines": 22,
+  "bug_lines": {
+   "celery/utils/time.py": [
+    239
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "getsentry-sentry-125717",
+  "culprit": "https://github.com/getsentry/sentry/pull/125717",
+  "fix": "https://github.com/getsentry/sentry/pull/125851",
+  "culprit_merged": "2026-09-29",
+  "added_lines": 110,
+  "bug_lines": {
+   "src/sentry/issues/auto_source_code_config/code_mapping.py": [
+    389
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "numpy-numpy-26214",
+  "culprit": "https://github.com/numpy/numpy/pull/26214",
+  "fix": "https://github.com/numpy/numpy/pull/32823",
+  "culprit_merged": "2026-09-29",
+  "added_lines": 36,
+  "bug_lines": {
+   "numpy/lib/_stride_tricks_impl.py": [
+    642,
+    645
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "zulip-zulip-40203",
+  "culprit": "https://github.com/zulip/zulip/pull/40203",
+  "fix": "https://github.com/zulip/zulip/pull/40812",
+  "culprit_merged": "2026-09-25",
+  "added_lines": 16,
+  "bug_lines": {
+   "zerver/lib/markdown/from_html.py": [
+    55
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "python-cpython-157393",
+  "culprit": "https://github.com/python/cpython/pull/157393",
+  "fix": "https://github.com/python/cpython/pull/158048",
+  "culprit_merged": "2026-09-23",
+  "added_lines": 125,
+  "bug_lines": {
+   "Parser/asdl_c.py": [
+    802
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "home-assistant-core-181133",
+  "culprit": "https://github.com/home-assistant/core/pull/181133",
+  "fix": "https://github.com/home-assistant/core/pull/181841",
+  "culprit_merged": "2026-09-10",
+  "added_lines": 342,
+  "bug_lines": {
+   "homeassistant/components/zwave_js/condition.py": [
+    100,
+    104
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "huggingface-transformers-48338",
+  "culprit": "https://github.com/huggingface/transformers/pull/48338",
+  "fix": "https://github.com/huggingface/transformers/pull/48391",
+  "culprit_merged": "2026-08-26",
+  "added_lines": 36,
+  "bug_lines": {
+   "utils/get_previous_daily_ci.py": [
+    39,
+    42,
+    66,
+    69,
+    79,
+    86,
+    89,
+    97
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "pola-rs-polars-28757",
+  "culprit": "https://github.com/pola-rs/polars/pull/28757",
+  "fix": "https://github.com/pola-rs/polars/pull/28821",
+  "culprit_merged": "2026-08-13",
+  "added_lines": 111,
+  "bug_lines": {
+   "py-polars/src/polars/config.py": [
+    1573,
+    1574,
+    1575,
+    1591,
+    1593,
+    1594,
+    1595,
+    1597,
+    1599,
+    1601,
+    1604
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "astropy-astropy-20150",
+  "culprit": "https://github.com/astropy/astropy/pull/20150",
+  "fix": "https://github.com/astropy/astropy/pull/21038",
+  "culprit_merged": "2026-08-12",
+  "added_lines": 38,
+  "bug_lines": {
+   "astropy/table/table.py": [
+    3587,
+    3621,
+    3623,
+    3628
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "pydantic-pydantic-13573",
+  "culprit": "https://github.com/pydantic/pydantic/pull/13573",
+  "fix": "https://github.com/pydantic/pydantic/pull/13690",
+  "culprit_merged": "2026-08-03",
+  "added_lines": 169,
+  "bug_lines": {
+   "pydantic/_internal/_generate_schema.py": [
+    375
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "streamlit-streamlit-16207",
+  "culprit": "https://github.com/streamlit/streamlit/pull/16207",
+  "fix": "https://github.com/streamlit/streamlit/pull/16709",
+  "culprit_merged": "2026-07-29",
+  "added_lines": 52,
+  "bug_lines": {
+   "lib/streamlit/web/server/starlette/starlette_routes.py": [
+    744,
+    745,
+    746,
+    765
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "pola-rs-polars-28442",
+  "culprit": "https://github.com/pola-rs/polars/pull/28442",
+  "fix": "https://github.com/pola-rs/polars/pull/29273",
+  "culprit_merged": "2026-07-28",
+  "added_lines": 25,
+  "bug_lines": {
+   "py-polars/src/polars/io/database/_executor.py": [
+    251
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "scikit-learn-scikit-learn-33959",
+  "culprit": "https://github.com/scikit-learn/scikit-learn/pull/33959",
+  "fix": "https://github.com/scikit-learn/scikit-learn/pull/34605",
+  "culprit_merged": "2026-07-28",
+  "added_lines": 11,
+  "bug_lines": {
+   "sklearn/utils/validation.py": [
+    481
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "scipy-scipy-25724",
+  "culprit": "https://github.com/scipy/scipy/pull/25724",
+  "fix": "https://github.com/scipy/scipy/pull/26363",
+  "culprit_merged": "2026-07-28",
+  "added_lines": 15,
+  "bug_lines": {
+   "scipy/spatial/transform/_rotation_xp.py": [
+    536,
+    537,
+    540,
+    541
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "matplotlib-matplotlib-30597",
+  "culprit": "https://github.com/matplotlib/matplotlib/pull/30597",
+  "fix": "https://github.com/matplotlib/matplotlib/pull/32738",
+  "culprit_merged": "2026-07-27",
+  "added_lines": 198,
+  "bug_lines": {
+   "lib/matplotlib/colorizer.py": [
+    381
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "apache-airflow-69915",
+  "culprit": "https://github.com/apache/airflow/pull/69915",
+  "fix": "https://github.com/apache/airflow/pull/70904",
+  "culprit_merged": "2026-07-24",
+  "added_lines": 59,
+  "bug_lines": {
+   "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py": [
+    117,
+    120,
+    124,
+    128,
+    133,
+    136,
+    139,
+    141,
+    147,
+    152,
+    153,
+    155,
+    161,
+    162,
+    165,
+    166,
+    168
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "astropy-astropy-19228",
+  "culprit": "https://github.com/astropy/astropy/pull/19228",
+  "fix": "https://github.com/astropy/astropy/pull/20716",
+  "culprit_merged": "2026-07-08",
+  "added_lines": 53,
+  "bug_lines": {
+   "astropy/wcs/wcs.py": [
+    634,
+    1162,
+    1197,
+    1199
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "spack-spack-52627",
+  "culprit": "https://github.com/spack/spack/pull/52627",
+  "fix": "https://github.com/spack/spack/pull/52666",
+  "culprit_merged": "2026-07-01",
+  "added_lines": 13,
+  "bug_lines": {
+   "lib/spack/spack/environment/environment.py": [
+    241
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "huggingface-transformers-46850",
+  "culprit": "https://github.com/huggingface/transformers/pull/46850",
+  "fix": "https://github.com/huggingface/transformers/pull/48482",
+  "culprit_merged": "2026-06-30",
+  "added_lines": 372,
+  "bug_lines": {
+   "src/transformers/models/gemma3/modeling_gemma3.py": [
+    748
+   ],
+   "src/transformers/models/gemma3/modular_gemma3.py": [
+    650
+   ],
+   "src/transformers/models/gemma4/modeling_gemma4.py": [
+    2141
+   ],
+   "src/transformers/models/gemma4/modular_gemma4.py": [
+    119
+   ],
+   "src/transformers/models/gemma4_unified/modeling_gemma4_unified.py": [
+    1230
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "spack-spack-52577",
+  "culprit": "https://github.com/spack/spack/pull/52577",
+  "fix": "https://github.com/spack/spack/pull/52845",
+  "culprit_merged": "2026-06-24",
+  "added_lines": 32,
+  "bug_lines": {
+   "lib/spack/spack/audit.py": [
+    619,
+    621,
+    622,
+    623,
+    624,
+    626
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "python-cpython-151848",
+  "culprit": "https://github.com/python/cpython/pull/151848",
+  "fix": "https://github.com/python/cpython/pull/157677",
+  "culprit_merged": "2026-06-23",
+  "added_lines": 456,
+  "bug_lines": {
+   "Lib/tkinter/simpledialog.py": [
+    725,
+    726,
+    727,
+    728,
+    730,
+    744,
+    746,
+    758,
+    759,
+    764,
+    766
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "apache-airflow-67721",
+  "culprit": "https://github.com/apache/airflow/pull/67721",
+  "fix": "https://github.com/apache/airflow/pull/74966",
+  "culprit_merged": "2026-06-10",
+  "added_lines": 42,
+  "bug_lines": {
+   "airflow-core/src/airflow/api_fastapi/core_api/routes/ui/dags.py": [
+    176,
+    187,
+    188,
+    189,
+    191,
+    193,
+    195
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "pytest-dev-pytest-14210",
+  "culprit": "https://github.com/pytest-dev/pytest/pull/14210",
+  "fix": "https://github.com/pytest-dev/pytest/pull/14505",
+  "culprit_merged": "2026-05-23",
+  "added_lines": 18,
+  "bug_lines": {
+   "src/_pytest/unittest.py": [
+    191
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "scikit-learn-scikit-learn-33971",
+  "culprit": "https://github.com/scikit-learn/scikit-learn/pull/33971",
+  "fix": "https://github.com/scikit-learn/scikit-learn/pull/34051",
+  "culprit_merged": "2026-05-13",
+  "added_lines": 34,
+  "bug_lines": {
+   "sklearn/utils/validation.py": [
+    906,
+    910,
+    988,
+    990
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "aio-libs-aiohttp-7679",
+  "culprit": "https://github.com/aio-libs/aiohttp/pull/7679",
+  "fix": "https://github.com/aio-libs/aiohttp/pull/13939",
+  "culprit_merged": "2026-05-10",
+  "added_lines": 139,
+  "bug_lines": {
+   "aiohttp/web_request.py": [
+    96
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "huggingface-diffusers-13564",
+  "culprit": "https://github.com/huggingface/diffusers/pull/13564",
+  "fix": "https://github.com/huggingface/diffusers/pull/13931",
+  "culprit_merged": "2026-05-08",
+  "added_lines": 13,
+  "bug_lines": {
+   "src/diffusers/pipelines/ltx2/connectors.py": [
+    306,
+    308,
+    311
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "scikit-learn-scikit-learn-31127",
+  "culprit": "https://github.com/scikit-learn/scikit-learn/pull/31127",
+  "fix": "https://github.com/scikit-learn/scikit-learn/pull/33996",
+  "culprit_merged": "2026-05-07",
+  "added_lines": 112,
+  "bug_lines": {
+   "sklearn/utils/validation.py": [
+    381
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "huggingface-datasets-8175",
+  "culprit": "https://github.com/huggingface/datasets/pull/8175",
+  "fix": "https://github.com/huggingface/datasets/pull/9034",
+  "culprit_merged": "2026-05-06",
+  "added_lines": 9,
+  "bug_lines": {
+   "src/datasets/utils/file_utils.py": [
+    982
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "pallets-click-3126",
+  "culprit": "https://github.com/pallets/click/pull/3126",
+  "fix": "https://github.com/pallets/click/pull/3504",
+  "culprit_merged": "2026-04-29",
+  "added_lines": 18,
+  "bug_lines": {
+   "src/click/shell_completion.py": [
+    183,
+    190,
+    191,
+    433,
+    434,
+    435,
+    436
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "pandas-dev-pandas-65198",
+  "culprit": "https://github.com/pandas-dev/pandas/pull/65198",
+  "fix": "https://github.com/pandas-dev/pandas/pull/65214",
+  "culprit_merged": "2026-04-13",
+  "added_lines": 3,
+  "bug_lines": {
+   "pandas/core/indexes/base.py": [
+    8391,
+    8392
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "python-poetry-poetry-10792",
+  "culprit": "https://github.com/python-poetry/poetry/pull/10792",
+  "fix": "https://github.com/python-poetry/poetry/pull/10821",
+  "culprit_merged": "2026-03-29",
+  "added_lines": 8,
+  "bug_lines": {
+   "src/poetry/installation/wheel_installer.py": [
+    47,
+    48
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "apache-airflow-63986",
+  "culprit": "https://github.com/apache/airflow/pull/63986",
+  "fix": "https://github.com/apache/airflow/pull/70811",
+  "culprit_merged": "2026-03-24",
+  "added_lines": 76,
+  "bug_lines": {
+   "airflow-core/src/airflow/api_fastapi/core_api/services/ui/connections.py": [
+    164
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "psf-black-5039",
+  "culprit": "https://github.com/psf/black/pull/5039",
+  "fix": "https://github.com/psf/black/pull/5667",
+  "culprit_merged": "2026-03-12",
+  "added_lines": 110,
+  "bug_lines": {
+   "src/blackd/__init__.py": [
+    60
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "PrefectHQ-prefect-21053",
+  "culprit": "https://github.com/PrefectHQ/prefect/pull/21053",
+  "fix": "https://github.com/PrefectHQ/prefect/pull/21621",
+  "culprit_merged": "2026-03-10",
+  "added_lines": 209,
+  "bug_lines": {
+   "src/prefect/client/_version_checking.py": [
+    138
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "PrefectHQ-prefect-20508",
+  "culprit": "https://github.com/PrefectHQ/prefect/pull/20508",
+  "fix": "https://github.com/PrefectHQ/prefect/pull/23043",
+  "culprit_merged": "2026-02-06",
+  "added_lines": 199,
+  "bug_lines": {
+   "src/prefect/client/attribution.py": [
+    70
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "scipy-scipy-24501",
+  "culprit": "https://github.com/scipy/scipy/pull/24501",
+  "fix": "https://github.com/scipy/scipy/pull/25047",
+  "culprit_merged": "2026-02-03",
+  "added_lines": 11,
+  "bug_lines": {
+   "scipy/stats/_binomtest.py": [
+    179,
+    289
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "python-cpython-144047",
+  "culprit": "https://github.com/python/cpython/pull/144047",
+  "fix": "https://github.com/python/cpython/pull/154837",
+  "culprit_merged": "2026-01-28",
+  "added_lines": 143,
+  "bug_lines": {
+   "Lib/subprocess.py": [
+    2123,
+    2148
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "zulip-zulip-36208",
+  "culprit": "https://github.com/zulip/zulip/pull/36208",
+  "fix": "https://github.com/zulip/zulip/pull/37592",
+  "culprit_merged": "2026-01-08",
+  "added_lines": 181,
+  "bug_lines": {
+   "zerver/actions/message_send.py": [
+    2220
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "matplotlib-matplotlib-30591",
+  "culprit": "https://github.com/matplotlib/matplotlib/pull/30591",
+  "fix": "https://github.com/matplotlib/matplotlib/pull/30935",
+  "culprit_merged": "2025-12-23",
+  "added_lines": 121,
+  "bug_lines": {
+   "lib/matplotlib/widgets.py": [
+    122,
+    123,
+    124,
+    176
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "PrefectHQ-prefect-19722",
+  "culprit": "https://github.com/PrefectHQ/prefect/pull/19722",
+  "fix": "https://github.com/PrefectHQ/prefect/pull/22316",
+  "culprit_merged": "2025-12-11",
+  "added_lines": 58,
+  "bug_lines": {
+   "src/prefect/server/services/late_runs.py": [
+    85
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "spack-spack-51626",
+  "culprit": "https://github.com/spack/spack/pull/51626",
+  "fix": "https://github.com/spack/spack/pull/51749",
+  "culprit_merged": "2025-11-22",
+  "added_lines": 36,
+  "bug_lines": {
+   "lib/spack/spack/solver/asp.py": [
+    1947,
+    1952
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "celery-celery-9953",
+  "culprit": "https://github.com/celery/celery/pull/9953",
+  "fix": "https://github.com/celery/celery/pull/10020",
+  "culprit_merged": "2025-10-20",
+  "added_lines": 5,
+  "bug_lines": {
+   "celery/fixups/django.py": [
+    206
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "Lightning-AI-pytorch-lightning-21071",
+  "culprit": "https://github.com/Lightning-AI/pytorch-lightning/pull/21071",
+  "fix": "https://github.com/Lightning-AI/pytorch-lightning/pull/22209",
+  "culprit_merged": "2025-09-04",
+  "added_lines": 117,
+  "bug_lines": {
+   "src/lightning/pytorch/loops/training_epoch_loop.py": [
+    542
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "networkx-networkx-8056",
+  "culprit": "https://github.com/networkx/networkx/pull/8056",
+  "fix": "https://github.com/networkx/networkx/pull/9021",
+  "culprit_merged": "2025-08-07",
+  "added_lines": 63,
+  "bug_lines": {
+   "networkx/algorithms/components/strongly_connected.py": [
+    125,
+    126,
+    177
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "python-mypy-19118",
+  "culprit": "https://github.com/python/mypy/pull/19118",
+  "fix": "https://github.com/python/mypy/pull/19324",
+  "culprit_merged": "2025-06-06",
+  "added_lines": 95,
+  "bug_lines": {
+   "mypy/errors.py": [
+    232,
+    253,
+    265,
+    266,
+    267,
+    268
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "pypa-pip-13343",
+  "culprit": "https://github.com/pypa/pip/pull/13343",
+  "fix": "https://github.com/pypa/pip/pull/13405",
+  "culprit_merged": "2025-05-21",
+  "added_lines": 8,
+  "bug_lines": {
+   "src/pip/_internal/network/session.py": [
+    290
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "python-mypy-18696",
+  "culprit": "https://github.com/python/mypy/pull/18696",
+  "fix": "https://github.com/python/mypy/pull/20775",
+  "culprit_merged": "2025-02-19",
+  "added_lines": 67,
+  "bug_lines": {
+   "mypy/modulefinder.py": [
+    695
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "python-poetry-poetry-10021",
+  "culprit": "https://github.com/python-poetry/poetry/pull/10021",
+  "fix": "https://github.com/python-poetry/poetry/pull/10067",
+  "culprit_merged": "2025-01-13",
+  "added_lines": 71,
+  "bug_lines": {
+   "src/poetry/console/application.py": [
+    226,
+    235,
+    236,
+    238,
+    241,
+    244,
+    246,
+    249,
+    252,
+    254,
+    255,
+    256,
+    258,
+    259,
+    265,
+    268
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "matplotlib-matplotlib-29399",
+  "culprit": "https://github.com/matplotlib/matplotlib/pull/29399",
+  "fix": "https://github.com/matplotlib/matplotlib/pull/29435",
+  "culprit_merged": "2025-01-08",
+  "added_lines": 84,
+  "bug_lines": {
+   "lib/mpl_toolkits/mplot3d/axes3d.py": [
+    2448
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "sphinx-doc-sphinx-13195",
+  "culprit": "https://github.com/sphinx-doc/sphinx/pull/13195",
+  "fix": "https://github.com/sphinx-doc/sphinx/pull/13380",
+  "culprit_merged": "2025-01-05",
+  "added_lines": 23,
+  "bug_lines": {
+   "sphinx/ext/viewcode.py": [
+    62,
+    63,
+    68,
+    69,
+    71
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "pydata-xarray-9881",
+  "culprit": "https://github.com/pydata/xarray/pull/9881",
+  "fix": "https://github.com/pydata/xarray/pull/10370",
+  "culprit_merged": "2024-12-19",
+  "added_lines": 191,
+  "bug_lines": {
+   "xarray/core/dataset.py": [
+    4176
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "networkx-networkx-7739",
+  "culprit": "https://github.com/networkx/networkx/pull/7739",
+  "fix": "https://github.com/networkx/networkx/pull/8108",
+  "culprit_merged": "2024-12-11",
+  "added_lines": 39,
+  "bug_lines": {
+   "networkx/drawing/nx_pylab.py": [
+    1415,
+    1416,
+    1421
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "fastapi-fastapi-12134",
+  "culprit": "https://github.com/fastapi/fastapi/pull/12134",
+  "fix": "https://github.com/fastapi/fastapi/pull/13537",
+  "culprit_merged": "2024-09-06",
+  "added_lines": 105,
+  "bug_lines": {
+   "fastapi/dependencies/utils.py": [
+    793
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "getsentry-sentry-69211",
+  "culprit": "https://github.com/getsentry/sentry/pull/69211",
+  "fix": "https://github.com/getsentry/sentry/pull/123043",
+  "culprit_merged": "2024-04-19",
+  "added_lines": 116,
+  "bug_lines": {
+   "src/sentry/tasks/groupowner.py": [
+    75
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "python-mypy-17027",
+  "culprit": "https://github.com/python/mypy/pull/17027",
+  "fix": "https://github.com/python/mypy/pull/19086",
+  "culprit_merged": "2024-03-16",
+  "added_lines": 378,
+  "bug_lines": {
+   "mypyc/ir/pprint.py": [
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    230,
+    231,
+    232,
+    234
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "pydantic-pydantic-8572",
+  "culprit": "https://github.com/pydantic/pydantic/pull/8572",
+  "fix": "https://github.com/pydantic/pydantic/pull/14661",
+  "culprit_merged": "2024-01-19",
+  "added_lines": 84,
+  "bug_lines": {
+   "pydantic/_internal/_signature.py": [
+    19
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "pylint-dev-pylint-9122",
+  "culprit": "https://github.com/pylint-dev/pylint/pull/9122",
+  "fix": "https://github.com/pylint-dev/pylint/pull/10141",
+  "culprit_merged": "2023-11-08",
+  "added_lines": 10,
+  "bug_lines": {
+   "pylint/lint/pylinter.py": [
+    1144,
+    1145
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "pandas-dev-pandas-44238",
+  "culprit": "https://github.com/pandas-dev/pandas/pull/44238",
+  "fix": "https://github.com/pandas-dev/pandas/pull/64183",
+  "culprit_merged": "2021-10-30",
+  "added_lines": 34,
+  "bug_lines": {
+   "pandas/core/arrays/sparse/array.py": [
+    956
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "pylint-dev-pylint-4666",
+  "culprit": "https://github.com/pylint-dev/pylint/pull/4666",
+  "fix": "https://github.com/pylint-dev/pylint/pull/11676",
+  "culprit_merged": "2021-07-07",
+  "added_lines": 47,
+  "bug_lines": {
+   "pylint/checkers/refactoring/recommendation_checker.py": [
+    118,
+    122,
+    123
+   ]
+  },
+  "split": "dev"
+ },
+ {
+  "id": "sympy-sympy-16770",
+  "culprit": "https://github.com/sympy/sympy/pull/16770",
+  "fix": "https://github.com/sympy/sympy/pull/32015",
+  "culprit_merged": "2019-05-20",
+  "added_lines": 416,
+  "bug_lines": {
+   "sympy/geometry/point.py": [
+    328,
+    329
+   ]
+  },
+  "split": "test"
+ },
+ {
+  "id": "pypa-setuptools-1180",
+  "culprit": "https://github.com/pypa/setuptools/pull/1180",
+  "fix": "https://github.com/pypa/setuptools/pull/4996",
+  "culprit_merged": "2019-01-27",
+  "added_lines": 169,
+  "bug_lines": {
+   "setuptools/__init__.py": [
+    166,
+    169,
+    170,
+    177,
+    178,
+    179,
+    180,
+    186,
+    188,
+    193
+   ]
+  },
+  "split": "dev"
+ }
+]
