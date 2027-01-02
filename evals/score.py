@@ -26,6 +26,18 @@ def luck(result: dict, bug_lines: dict[str, list[int]]) -> float:
     return 1 - (1 - near / len(added)) ** len(result["findings"]) if added else 0.0
 
 
+def before_verification(results: dict[str, dict]) -> dict[str, dict]:
+    """The same results without the time and tokens that the verification pass cost."""
+    return {key: {**r, **{name: r[name] - cost for name, cost in r["verification"].items()}}
+            for key, r in results.items()}
+
+
+def after_verification(results: dict[str, dict]) -> dict[str, dict]:
+    """The same results without the findings that the verification pass removed."""
+    return {key: {**r, "findings": [f for f in r["findings"] if f.get("verified") is not False]}
+            for key, r in results.items()}
+
+
 def summarise(cases: list[dict], results: dict[str, dict]) -> dict:
     """Cases hit by an outage are left out: an outage is not a missed bug.
 
@@ -48,6 +60,7 @@ def summarise(cases: list[dict], results: dict[str, dict]) -> dict:
         "findings": findings,
         "findings_per_pr": round(findings / total, 2) if total else 0.0,
         "other_findings": findings - useful,
+        "unverified": sum("verified" in f and f["verified"] is None for _, r in done for f in r["findings"]),
         "unreadable_parts": sum(r["unreadable"] for _, r in done),
         "tokens_in": sum(r["tokens_in"] for _, r in done),
         "tokens_out": sum(r["tokens_out"] for _, r in done),

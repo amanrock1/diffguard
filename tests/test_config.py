@@ -2,7 +2,7 @@ import pytest
 
 from app.config import REQUIRED, load_settings
 
-KEYS = (*REQUIRED, "GITHUB_TOKEN", "LLM_FALLBACK_MODEL", "LLM_TIMEOUT", "LLM_MAX_ATTEMPTS",
+KEYS = (*REQUIRED, "GITHUB_TOKEN", "LLM_API_KEY_2", "LLM_FALLBACK_MODEL", "LLM_TIMEOUT", "LLM_MAX_ATTEMPTS",
         "LLM_FALLBACK_BASE_URL", "LLM_FALLBACK_API_KEY", "LLM_CONCURRENCY", "LLM_MAX_TOKENS")
 
 
@@ -55,9 +55,10 @@ def test_optional_llm_settings(tmp_path, clean_env):
 def test_optional_llm_settings_from_file(tmp_path, clean_env):
     env = tmp_path / ".env"
     env.write_text("LLM_BASE_URL=u\nLLM_API_KEY=k\nLLM_MODEL=m\nLLM_FALLBACK_MODEL=b\n"
-                   "LLM_TIMEOUT=45.5\nLLM_MAX_ATTEMPTS=5\n", encoding="utf-8")
+                   "LLM_TIMEOUT=45.5\nLLM_MAX_ATTEMPTS=5\nLLM_API_KEY_2=k2\n", encoding="utf-8")
     s = load_settings(env)
     assert (s.llm_fallback_model, s.llm_timeout, s.llm_max_attempts) == ("b", 45.5, 5)
+    assert s.llm_api_key_2 == "k2"
 
 
 @pytest.mark.parametrize("line", ["LLM_TIMEOUT=soon", "LLM_MAX_ATTEMPTS=0", "LLM_MAX_ATTEMPTS=2.5"])

@@ -159,8 +159,8 @@ def test_split_keeps_numbers():
 def test_parse_is_tolerant_and_strict():
     item = '"severity": "high", "title": "t", "explanation": "e", "suggestion": "s"'
     reply = 'Here you go: [{"line": 3, ' + item + '}, {"line": 1, ' + item + '}] Hope it helps.'
-    assert [f.line for f in parse_findings(reply, "m.py", {2, 3})] == [3]
-    assert parse_findings("no array", "m.py", {2}) is None
+    assert [f.line for f in parse_findings(reply, {"m.py": {2, 3}})] == [3]
+    assert parse_findings("no array", {"m.py": {2}}) is None
 
 
 def test_repair_retry():

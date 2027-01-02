@@ -23,18 +23,22 @@ and warns when a new PR repeats an old mistake, with a link to the old fix as ev
 The evaluation (phase 3) uses bugs that really shipped, so we can say with numbers whether
 each feature helps.
 
-**Built so far:** phases 1, 2 and 3. Everything marked *planned* does not exist yet.
+**Built so far:** phases 1 to 4. Everything marked *planned* does not exist yet.
 
 ## How a review works
 
 ```
 PR link
-  -> app/github.py   download the changed .py files, page by page
+  -> app/github.py   download the changed .py files, page by page: the diffs and the full text
   -> app/diff.py     cut big diffs into parts, write the real line number on every line
-  -> app/review.py   build one prompt per part, run several parts at once
+  -> app/review.py   pack small files together, build the prompts, run several at once
   -> app/llm.py      ask the model; retry, or switch to the fallback model
   -> app/review.py   check the JSON, drop findings on lines the PR did not add
-  -> app/cli.py      print findings, tokens and time
+  -> app/scan.py     Bandit looks for dangerous patterns in the full files
+  -> app/verify.py   ask the model again: is each finding real?
+  -> app/cli.py      print findings, what was not checked, tokens and time
+
+app/pipeline.py puts the review, scan and verify steps in order.
 ```
 
 ## Tech stack
@@ -46,6 +50,8 @@ PR link
 | pydantic | Checks data against a typed class | Model output is unreliable; bad items are rejected with one class | Hand-written `if` checks: longer and easy to get wrong |
 | pytest | Test runner | Short tests, fixtures, one test with many inputs | `unittest`: built in, but more boilerplate |
 | `/chat/completions` over plain HTTP | The API format most LLM providers share | Change provider by changing `.env`, not code | Provider SDKs: tie us to one company. LangChain: hides the parts an interviewer will ask about |
+| Bandit | Security scanner for Python | Free, reads code without running it, gives JSON | Semgrep: more languages and rules, but a much bigger tool. CodeQL: strong, but heavy to run on every PR |
+| Groq (free plan) | Hosts open models; we use `openai/gpt-oss-120b` | Fast, free, far stronger than a 7B model at home | Gemini's free plan: 0 of 6 test PRs finished (overloaded, then out of quota) |
 | `ThreadPoolExecutor` | Runs functions in several threads (standard library) | LLM calls mostly wait on the network, and threads fit that | `asyncio`: also good, but every function in the chain must become `async` |
 | Ollama | Runs models on your own PC | Free, private, no rate limits | vLLM: faster for many users, but built for servers with bigger GPUs |
 | qwen2.5-coder:7b | Open 7-billion-parameter coding model | 4.7 GB, so it fits a 6 GB RTX 4050 | 30B models: need about four times the memory |
@@ -134,6 +140,41 @@ next phases have to beat.
 - Models may have seen some of these public repositories in training. We use recent PRs to
   reduce that.
 
+### Phase 4: security checks and a second look
+
+- **Bandit for known patterns, a model for the rest.** Alternative: only the model. Rejected: it
+  can be fooled or miss things, and Bandit costs nothing. Alternative: only Bandit. Rejected: it
+  does not know what the program is meant to do.
+- **Bandit runs as a separate process with a time limit.** Alternative: import it as a library.
+  Rejected: a strange file could hang or crash our own program. 10 files per process, so one bad
+  file spoils only its own group.
+- **We ignore `# nosec`.** It normally silences Bandit, and here the PR's author could be the attacker.
+- **A second request checks every finding.** It sees 30 lines on each side and is told to doubt.
+  Without a clear answer the finding stays, marked "(not verified)".
+- **The fallback model may not verify.** The 7B model rejected real bugs. Alternative: let it, so
+  everything gets checked. Rejected: a weak checker deletes good findings without anyone noticing.
+- **Limit of 40 checked findings per PR.** A hostile PR with thousands of dangerous lines could
+  otherwise use up a day's quota. The most severe go first and the rest are shown unchecked.
+- **Random tags around PR text.** Alternative: a fixed `</diff>`. Rejected: an attacker can write
+  the same text and pretend that the diff is over.
+- **Packing small files into one request.** 87 requests became 35 on the dev PRs. The free plan
+  allows 100 requests a day. Cost: one failed request now affects several files.
+- **The checker also sees the file's import lines.** Reading the results showed comments such as
+  "`false` is not imported" when line 23 imported it. The checker only saw 30 lines on each side.
+  Alternative: show the whole file. Rejected: too many tokens for the free plan.
+- **A second key (`LLM_API_KEY_2`).** When the first key reaches its limit we switch and stay on the
+  other one. Only a rate limit causes a switch: during an outage the second key would fail too.
+  The switch is inside `LLM`, so the rest of the code does not know about keys. Limits belong to
+  an organization, not a key, so this only helps if the keys come from different ones.
+- **Attack results stay apart from the bug scores.** We wrote the attacks, so they are not real
+  bugs. Mixing them in would make the main score dishonest.
+- **The evaluation refuses to mix setups.** Each results file stores a fingerprint of the prompts,
+  model and pipeline version. Continuing an old file with a new prompt stops with an error.
+
+**Result so far.** On 18 dev PRs, comments per PR fell from 8.1 to 1.3 with Groq's model, and the judge
+confirmed 2 bugs (1 before). That is less noise, but not yet proof that we beat luck. The full table
+is in `docs/learn/phase-4.md`.
+
 ## Mistakes and what they taught us
 
 | What went wrong | How we found it | Lesson |
@@ -151,6 +192,13 @@ next phases have to beat.
 | The judge accepted a comment about a different problem | Read the results by hand | Check a model judge against a person |
 | A model download slowed every API call 10 times | Timed one search with and without it | Measure before blaming the other service |
 
+| A wrong comment pushed out Bandit's right one, then was rejected itself | Independent review | Steps that are right alone can be wrong in that order |
+| Bandit could fail on a file and nobody was told | Same review | Return "not checked" as its own result |
+| Spaces could push dangerous code past the point where we cut lines | Same review | If you cut text, think about who controls it |
+| A finding with a wrong file name made the file look clean | Same review | Ask for a number from a list, not for copied text |
+| The checker rejected a real bug in scikit-learn because some code was not shown | Read the rejected findings | Look at what a filter removes, not only at what it keeps |
+| Groq's rate-limit error contained our account id, and it was saved in a results file | Read the saved file before committing it | Secrets can also come back from the server, not only from `.env` |
+
 ## Words to know
 
 - **LLM:** a model that predicts text. **Token:** a piece of text, about 4 characters; usage is counted in tokens.
@@ -158,6 +206,10 @@ next phases have to beat.
 - **Embedding:** a list of numbers for a text; similar meanings get similar numbers.
 - **RAG:** find relevant text first, then give it to the model with the question.
 - **Agent:** a model that chooses which tool to use next, in a loop.
+- **Static analysis:** checking code by reading it, without running it. **Syntax tree:** code as a
+  tree of its parts, the way Python itself reads it.
+- **False positive:** a report about a problem that is not there. Also called a false alarm.
+- **SQL injection:** user text becomes part of a database command and changes what it does.
 - **Recall:** of all real bugs, how many were found. **Precision:** of all reports, how many were right.
 - **Prompt injection:** text that tries to give the model new instructions.
 - **Exponential backoff:** wait 1, 2, 4... seconds between retries. **Jitter:** a small random extra wait.

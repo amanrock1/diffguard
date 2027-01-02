@@ -12,6 +12,7 @@ class Settings:
     llm_api_key: str
     llm_model: str
     github_token: str
+    llm_api_key_2: str = ""  # same server and model; used while the first key is rate limited
     llm_fallback_model: str = ""  # used only when the main model is unavailable
     llm_timeout: float = 120.0  # seconds to wait for a reply, per attempt
     llm_max_attempts: int = 3  # per model
@@ -72,6 +73,7 @@ def load_settings(env_file: Path = ENV_FILE) -> Settings:
         llm_base_url=os.environ["LLM_BASE_URL"].strip().rstrip("/"),
         llm_api_key=os.environ["LLM_API_KEY"].strip(),
         llm_model=os.environ["LLM_MODEL"].strip(),
+        llm_api_key_2=os.getenv("LLM_API_KEY_2", "").strip(),
         github_token=os.getenv("GITHUB_TOKEN", "").strip(),
         llm_fallback_model=os.getenv("LLM_FALLBACK_MODEL", "").strip(),
         llm_timeout=positive_number("LLM_TIMEOUT", 120.0, float),

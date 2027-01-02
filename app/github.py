@@ -1,4 +1,5 @@
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import httpx
@@ -13,6 +14,8 @@ PR_URL = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)")
 class ChangedFile:
     path: str
     patch: str
+    content_url: str = ""
+    content: str = ""  # the whole file after the change; empty if it could not be loaded
 
 
 def parse_pr_url(url: str) -> tuple[str, str, int]:
@@ -62,8 +65,26 @@ def fetch_python_files(url: str, token: str = "", transport=None) -> tuple[list[
                 if not name.endswith(".py"):
                     continue
                 if item.get("patch"):
-                    files.append(ChangedFile(name, item["patch"]))
+                    files.append(ChangedFile(name, item["patch"], item.get("contents_url", "")))
                 elif item.get("changes", 0) > 0:
                     skipped.append(name)
             next_url = response.links.get("next", {}).get("url")
     return files, skipped
+
+
+def load_contents(files: list[ChangedFile], token: str = "", transport=None) -> None:
+    """Fill in the full text of each file. A file that fails keeps "": its diff is still
+    reviewed, and the security scan reports that it was not covered."""
+    with make_client(token, transport) as client:
+
+        def load(file: ChangedFile) -> None:
+            if not file.content_url.startswith(f"{API}/"):  # never send the token anywhere else
+                return
+            try:
+                file.content = get(client, file.content_url, attempts=2,
+                                   headers={"Accept": "application/vnd.github.raw+json"}).content.decode("utf-8")
+            except (ValueError, RuntimeError, httpx.HTTPError):
+                pass
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(load, files))

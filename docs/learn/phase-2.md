@@ -68,6 +68,7 @@ GOOD = '[{"line": 2, "severity": "high", "title": "t", "explanation": "e", "sugg
 FILES = [ChangedFile(name, PATCH) for name in ("a.py", "b.py", "c.py")]
 
 
+# max_chars=60 is so small that every file gets its own request (phase 4 packs small files together)
 def test_runs_in_parallel_and_keeps_order():
     gate = threading.Barrier(3, timeout=5)
 
@@ -75,7 +76,7 @@ def test_runs_in_parallel_and_keeps_order():
         gate.wait()  # only opens when 3 requests are waiting at the same time
         return GOOD
 
-    assert [f.path for f in review_files(FILES, ask, workers=3).findings] == ["a.py", "b.py", "c.py"]
+    assert [f.path for f in review_files(FILES, ask, workers=3, max_chars=60).findings] == ["a.py", "b.py", "c.py"]
 
 
 def test_outage_fails_one_part_only():
@@ -84,7 +85,7 @@ def test_outage_fails_one_part_only():
             raise LLMUnavailable("down")
         return GOOD
 
-    review = review_files(FILES, ask, workers=2)
+    review = review_files(FILES, ask, workers=2, max_chars=60)
     assert len(review.findings) == 2 and len(review.failed) == 1
 
 

@@ -5,9 +5,9 @@ import time
 import httpx
 
 from app.config import load_settings
-from app.github import fetch_python_files
+from app.github import fetch_python_files, load_contents
 from app.llm import LLM
-from app.review import review_files
+from app.pipeline import review_pull_request
 
 # Control characters (except newline and tab) could move the cursor or recolor the
 # terminal. Model output is shaped by untrusted PR text, so strip them before printing.
@@ -31,22 +31,28 @@ def main(argv: list[str] | None = None) -> int:
     try:
         settings = load_settings()
         files, skipped = fetch_python_files(args[0], settings.github_token)
+        load_contents(files, settings.github_token)
         llm = LLM(settings)
         print(f"Reviewing {len(files)} Python file(s)...", file=sys.stderr, flush=True)
-        review = review_files(files, llm.ask, workers=settings.llm_concurrency, progress=show_progress)
+        review = review_pull_request(files, llm.ask, workers=settings.llm_concurrency, progress=show_progress,
+                                     ask_verifier=llm.ask_main)
     except (ValueError, RuntimeError, httpx.HTTPError) as error:
         print(f"Error: {clean(str(error))}", file=sys.stderr)
         return 1
 
     reviewed = review.parts - len(review.failed)
     print(f"Reviewed {reviewed} of {review.parts} part(s) with added lines, from {len(files)} changed Python "
-          f"file(s). Found {len(review.findings)} issue(s).")
+          f"file(s). Found {len(review.findings)} issue(s); {len(review.rejected)} more were "
+          "removed as false alarms.")
     for name in skipped:
         print(f"Skipped {clean(name)}: GitHub sent no diff (file too large).")
     for part in review.failed:
         print(f"Not reviewed: {clean(part)}")
+    for name in review.unscanned:
+        print(f"Security scan did not cover: {clean(name)}")
     for f in review.findings:
-        print(f"\n[{f.severity.upper()}] {clean(f.path)}:{f.line} {clean(f.title)}")
+        unchecked = " (not verified)" if f.verified is None else ""
+        print(f"\n[{f.severity.upper()} {f.category}] {clean(f.path)}:{f.line} {clean(f.title)}{unchecked}")
         print(clean(f.explanation))
         print(f"Fix: {clean(f.suggestion)}")
     tokens_in = sum(call.prompt_tokens for call in llm.calls)

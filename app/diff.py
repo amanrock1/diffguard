@@ -45,14 +45,15 @@ def split_patch(patch: str, max_chars: int) -> list[str]:
         match = HUNK.match(raw)
         if match:
             old, new = int(match.group(1)), int(match.group(2))
-        if current and size + len(raw) + 1 > max_chars:
+        length = len(raw) + 7  # the newline, and the line number number_patch adds
+        if len(current) > 1 and size + length > max_chars:  # never a header alone
             pieces.append("\n".join(current))
             current, size = [], 0
             if not match:
                 header = f"@@ -{old} +{new} @@"
-                current, size = [header], len(header) + 1
+                current, size = [header], len(header) + 7
         current.append(raw)
-        size += len(raw) + 1
+        size += length
         if match or raw.startswith("\\"):
             continue
         if raw.startswith("+"):

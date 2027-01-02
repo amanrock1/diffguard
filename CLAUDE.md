@@ -67,6 +67,12 @@ and interview notes. See `PROGRESS.md` for status.
 - Settings live in `.env`; `.env.example` documents every name. `app/config.py` loads them
   (real environment variables win). Never read, print or cat `.env`.
 - `app/llm.py` has the class `LLM`. `LLMUnavailable` fails one part; `LLMError` stops the review.
+- `app/pipeline.py` runs one review: `review_files`, `scan_files` (Bandit), `verify`, then duplicates
+  are removed. Anything not checked is reported (`unavailable`, `unreadable`, `unscanned`, `verified=None`).
+- Only the main model verifies (`LLM.ask_main`): the small fallback model rejected real bugs.
+- `LLM_API_KEY_2` (optional): same server and model, used when the first key is rate limited.
+- Attack tests: `python -m evals.injection`. Change `PIPELINE` in `evals/run.py` when code changes
+  can change scores.
 - Evaluation: `python -m evals.mine` collects cases, `python -m evals.run` scores them.
 - All outgoing HTTP goes through `app/retry.py:send` (rate limits, 5xx, network errors).
 - Tests never touch the network or the real `.env`: fake LLM functions and `httpx.MockTransport`.
@@ -79,3 +85,5 @@ and interview notes. See `PROGRESS.md` for status.
 - 2027-01-02: new features need the owner's approval. Recorded the approved additions and build order.
 - 2027-01-02: free services only, dev/test split rule, dev diary and change log steps.
 - 2027-01-02: project facts updated for phases 2 and 3 (`LLM` class, error types, `evals/`).
+- 2027-01-02: project facts for phase 4 (pipeline, verification rule, attack tests, `PIPELINE`).
+- 2027-01-02: owner asked for a second key, `LLM_API_KEY_2`, when the first reaches its limit.

@@ -5,6 +5,7 @@ import pytest
 from app.config import Settings
 from app.github import ChangedFile
 from app.llm import LLMCall, LLMRequestFailed, LLMUnavailable
+from app.verify import SYSTEM as VERIFY
 from evals import run
 from evals.score import interval, is_near, luck, summarise
 
@@ -93,6 +94,8 @@ class FakeLLM:
         self.calls.append(LLMCall("main model", 1.0, 100, 10))
         if system == run.JUDGE:
             return FakeLLM.judge_reply()
+        if system == VERIFY:
+            return FakeLLM.verify_reply()
         return FakeLLM.review_reply()
 
 
@@ -102,13 +105,15 @@ def evals(tmp_path, monkeypatch):
     FakeLLM.made = []
     FakeLLM.judge_reply = staticmethod(lambda: "YES")
     FakeLLM.review_reply = staticmethod(lambda: GOOD)
+    FakeLLM.verify_reply = staticmethod(lambda: '[{"id": 1, "real": true, "reason": "r"}]')
     monkeypatch.setattr(run, "LLM", FakeLLM)
     monkeypatch.setattr(run, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(run, "CASES", tmp_path / "cases.json")
     monkeypatch.setattr(run, "VERDICTS", tmp_path / "verdicts.json")
-    monkeypatch.setattr(run, "source_files", lambda url, token: CULPRIT if url == "culprit" else FIX)
+    monkeypatch.setattr(run, "source_files", lambda url, token: FIX)
+    monkeypatch.setattr(run, "full_files", lambda url, token: CULPRIT)
     monkeypatch.setattr(run, "load_settings", lambda: Settings(
-        "https://main.test", "sk-main", "main-m", "gh", llm_fallback_model="backup"))
+        "https://main.test", "sk-main", "main-m", "gh", llm_api_key_2="sk-two", llm_fallback_model="backup"))
 
     def setup(cases, rejected=()):
         (tmp_path / "cases.json").write_text(json.dumps(cases))
@@ -118,7 +123,8 @@ def evals(tmp_path, monkeypatch):
         FakeLLM.made = []
         run.main(["--split", "dev", "--name", name, *args])
         saved = json.loads((tmp_path / "results" / f"{name}.json").read_text())
-        return saved, FakeLLM.made[1].asked  # the judge is created first, then the reviewer
+        reviewer = FakeLLM.made[1]  # the judge is created first
+        return saved, reviewer.asked // 2  # one review and one verification per PR
 
     return setup, go
 
@@ -132,10 +138,10 @@ def test_local_run_never_gets_the_main_key_and_no_run_uses_a_fallback(evals):
     setup([case("a")])
     go("--model", "tiny")
     assert [llm.settings.llm_model for llm in FakeLLM.made] == [run.LOCAL_MODEL, "tiny"]
-    assert all(llm.settings.llm_api_key == "" and "localhost" in llm.settings.llm_base_url for llm in FakeLLM.made)
+    assert all(llm.settings.llm_api_key == llm.settings.llm_api_key_2 == "" and "localhost" in llm.settings.llm_base_url for llm in FakeLLM.made)
     go("--model", "main", name="m")
     judge, reviewer = FakeLLM.made
-    assert reviewer.settings.llm_api_key == "sk-main" and judge.settings.llm_api_key == ""
+    assert reviewer.settings.llm_api_key == "sk-main" and judge.settings.llm_api_key == judge.settings.llm_api_key_2 == ""
     assert reviewer.settings.llm_fallback_model == judge.settings.llm_fallback_model == ""
 
 
@@ -143,8 +149,8 @@ def test_scores_and_leaves_judge_cost_out(evals):
     setup, go = evals
     setup([case("a"), case("b")])
     saved, _ = go()
-    assert saved["summary"]["bugs_confirmed"] == 2
-    assert [r["tokens_in"] for r in saved["results"].values()] == [100, 100]
+    assert saved["summary"]["after_verification"]["bugs_confirmed"] == 2
+    assert [r["tokens_in"] for r in saved["results"].values()] == [200, 200]
 
 
 def test_resume_reruns_only_outages_and_changed_labels(evals):
@@ -156,19 +162,19 @@ def test_resume_reruns_only_outages_and_changed_labels(evals):
     assert go()[1] == 1
     FakeLLM.judge_reply = staticmethod(raise_unavailable)
     saved, _ = go(name="outage")
-    assert saved["summary"]["not_reviewed"] == 2
+    assert saved["summary"]["after_verification"]["not_reviewed"] == 2
     FakeLLM.judge_reply = staticmethod(lambda: "YES")
     saved, asked = go(name="outage")
-    assert asked == 2 and saved["summary"]["not_reviewed"] == 0
+    assert asked == 2 and saved["summary"]["after_verification"]["not_reviewed"] == 0
 
 
 def test_limit_continues_and_summary_covers_the_whole_split(evals):
     setup, go = evals
     setup([case("a"), case("b"), case("c")])
     saved, asked = go("--limit", "2")
-    assert asked == 2 and (saved["summary"]["cases"], saved["summary"]["not_reviewed"]) == (2, 1)
+    assert asked == 2 and (saved["summary"]["after_verification"]["cases"], saved["summary"]["after_verification"]["not_reviewed"]) == (2, 1)
     saved, asked = go("--limit", "2")
-    assert asked == 1 and saved["summary"]["cases"] == 3
+    assert asked == 1 and saved["summary"]["after_verification"]["cases"] == 3
 
 
 def test_refuses_to_mix_models_in_one_file(evals):
@@ -179,8 +185,62 @@ def test_refuses_to_mix_models_in_one_file(evals):
         go("--model", "main")
 
 
+def test_refuses_to_resume_after_a_prompt_change(evals, monkeypatch):
+    setup, go = evals
+    setup([case("a")])
+    go()
+    monkeypatch.setattr(run, "REVIEW_PROMPT", "new prompt")
+    with pytest.raises(SystemExit, match="another --name"):
+        go()
+
+
+def test_a_failed_download_stops_the_run_and_is_not_cached(monkeypatch):
+    saved = []
+
+    def cached(name, fetch):
+        saved.append(fetch())
+        return saved[-1]
+
+    def load(files, token):
+        files[0].content = text[0]
+
+    monkeypatch.setattr(run, "cached", cached)
+    monkeypatch.setattr(run, "fetch_python_files", lambda url, token: ([ChangedFile("a.py", "@@ -0,0 +1 @@\n+x")], []))
+    monkeypatch.setattr(run, "load_contents", load)
+    text = [""]
+    with pytest.raises(SystemExit, match="Could not load"):
+        run.full_files("https://github.com/o/r/pull/1", "")
+    assert saved == []
+    text[0] = "x"
+    assert run.full_files("https://github.com/o/r/pull/1", "")[0].content == "x"
+
+
 def test_rejected_and_other_split_cases_are_never_used(evals):
     setup, go = evals
     setup([case("a"), case("b"), case("c", split="test")], rejected=["b"])
     saved, asked = go()
     assert asked == 1 and list(saved["results"]) == ["a"]
+
+
+def test_one_run_scores_with_and_without_verification(evals):
+    setup, go = evals
+    setup([case("a")])
+    FakeLLM.verify_reply = staticmethod(lambda: '[{"id": 1, "real": false, "reason": "r"}]')
+    summary = go()[0]["summary"]
+    assert (summary["before_verification"]["bugs_confirmed"], summary["before_verification"]["findings"]) == (1, 1)
+    assert (summary["after_verification"]["bugs_confirmed"], summary["after_verification"]["findings"]) == (0, 0)
+    assert summary["before_verification"]["tokens_in"] == 100 and summary["after_verification"]["tokens_in"] == 200
+
+
+@pytest.mark.parametrize("error", [LLMUnavailable("down"), LLMRequestFailed("HTTP 413")])
+def test_outage_during_verification_is_run_again(evals, error):
+    setup, go = evals
+    setup([case("a")])
+
+    def fail():
+        raise error
+
+    FakeLLM.verify_reply = staticmethod(fail)
+    assert go()[0]["summary"]["after_verification"]["not_reviewed"] == 1
+    FakeLLM.verify_reply = staticmethod(lambda: '[{"id": 1, "real": true, "reason": "r"}]')
+    assert go()[0]["summary"]["after_verification"]["not_reviewed"] == 0

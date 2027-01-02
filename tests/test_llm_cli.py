@@ -110,6 +110,12 @@ def test_key_is_redacted_before_a_long_message_is_cut():
     assert str(error_of(SETTINGS, lambda r: httpx.Response(503, json=body))).count("y") < 250
 
 
+def test_account_id_in_a_rate_limit_error_is_redacted():
+    body = {"error": {"message": "Rate limit reached in organization `org_01abcdefghijklmnop` on tokens"}}
+    message = str(error_of(SETTINGS, lambda r: httpx.Response(429, json=body, headers={"retry-after": "0"})))
+    assert "Rate limit reached in organization `<redacted>` on tokens" in message
+
+
 def test_reply_without_content_is_empty_text():
     body = {"choices": [{"message": {"role": "assistant"}}]}
     assert run(SETTINGS, lambda r: httpx.Response(200, json=body))[0] == ""
@@ -177,6 +183,69 @@ def test_main_key_is_never_sent_to_a_different_fallback_server():
     assert seen == [("llm.test", "Bearer sk-secret")] * 2 + [("localhost", None)]
 
 
+TWO_KEYS = replace(LOCAL, llm_api_key_2="sk-two")
+
+
+def keys_used(settings, status_of, asks=1):
+    """Which key each request carried, when the fake server answers each key with this status."""
+    keys = []
+
+    def handler(request):
+        key = request.headers.get("authorization", "none").removeprefix("Bearer ")
+        keys.append(key)
+        status = status_of[key]
+        return ok(key) if status == 200 else httpx.Response(status, headers={"retry-after": "900"})
+
+    llm = LLM(settings, transport=httpx.MockTransport(handler), sleep=lambda s: None)
+    return [llm.ask("s", "u") for _ in range(asks)], keys
+
+
+def test_second_key_takes_over_at_the_limit_and_stays_in_use():
+    answers, keys = keys_used(TWO_KEYS, {"sk-secret": 429, "sk-two": 200}, asks=2)
+    assert answers == ["sk-two", "sk-two"] and keys == ["sk-secret", "sk-two", "sk-two"]
+
+
+def test_fallback_model_is_used_only_when_both_keys_are_limited():
+    answers, keys = keys_used(TWO_KEYS, {"sk-secret": 429, "sk-two": 429, "none": 200})
+    assert answers == ["none"] and keys == ["sk-secret", "sk-two", "none"]
+
+
+def test_short_waits_that_never_end_also_switch_keys():
+    def handler(request):
+        if request.headers["authorization"] == "Bearer sk-two":
+            return ok("two")
+        return httpx.Response(429, headers={"retry-after": "1"})
+
+    assert run(TWO_KEYS, handler)[0] == "two"
+
+
+def test_second_key_is_redacted():
+    body = {"error": {"message": "overloaded, key sk-two"}}
+    message = str(error_of(replace(SETTINGS, llm_api_key_2="sk-two"), lambda r: httpx.Response(503, json=body)))
+    assert "sk-two" not in message and "overloaded" in message
+
+
+def test_returns_to_the_first_key_when_the_second_is_limited():
+    status = {"sk-secret": 429, "sk-two": 200}
+    llm = LLM(TWO_KEYS, sleep=lambda s: None, transport=httpx.MockTransport(
+        lambda r: ok("yes") if status[r.headers["authorization"][7:]] == 200
+        else httpx.Response(429, headers={"retry-after": "900"})))
+    llm.ask_main("s", "u")
+    status.update({"sk-secret": 200, "sk-two": 429})
+    assert llm.ask_main("s", "u") == "yes" and llm.main_keys[0].api_key == "sk-secret"
+
+
+def test_second_key_is_not_tried_for_an_outage_and_a_bad_one_is_named():
+    def overloaded(request):
+        assert request.headers["authorization"] == "Bearer sk-secret"
+        return httpx.Response(503)
+
+    error_of(replace(SETTINGS, llm_api_key_2="sk-two"), overloaded)
+    with pytest.raises(LLMError, match="LLM_API_KEY_2") as error:
+        keys_used(TWO_KEYS, {"sk-secret": 429, "sk-two": 401})
+    assert "sk-two" not in str(error.value)
+
+
 def test_fallback_server_gets_its_own_key():
     def handler(request):
         if request.url.host == "llm.test":
@@ -206,6 +275,26 @@ def test_main_model_is_skipped_during_cooldown_then_tried_again():
     assert hosts == ["llm.test", "llm.test", "localhost"]
 
 
+def test_verification_never_uses_the_fallback_model():
+    hosts = []
+
+    def handler(request):
+        hosts.append(request.url.host)
+        return httpx.Response(503) if request.url.host == "llm.test" else ok("local")
+
+    llm = LLM(LOCAL, transport=httpx.MockTransport(handler), sleep=lambda s: None)
+    with pytest.raises(LLMUnavailable):
+        llm.ask_main("s", "u")
+    assert set(hosts) == {"llm.test"}
+
+
+def test_cli_labels_findings_that_could_not_be_verified(monkeypatch, capsys):
+    finding = {"line": 2, "severity": "low", "title": "T", "explanation": "e", "suggestion": "s"}
+    replies = [ok(json.dumps([finding]))]
+    assert run_cli(monkeypatch, lambda r: replies.pop(0) if replies else httpx.Response(503)) == 0
+    assert "a.py:2 T (not verified)" in capsys.readouterr().out
+
+
 def test_records_tokens_of_each_answer():
     body = {"choices": [{"message": {"content": "x"}}], "usage": {"prompt_tokens": 7, "completion_tokens": 2}}
     llm = LLM(SETTINGS, transport=httpx.MockTransport(lambda r: httpx.Response(200, json=body)))
@@ -213,11 +302,12 @@ def test_records_tokens_of_each_answer():
     assert [(c.label, c.prompt_tokens, c.completion_tokens) for c in llm.calls] == [("main model", 7, 2)]
 
 
-def run_cli(monkeypatch, handler):
+def run_cli(monkeypatch, handler, settings=SETTINGS, content="x = 1\ny = 2"):
     """Run the real CLI with a fake GitHub result and a fake LLM server."""
     patch = "@@ -1 +1,2 @@\n x = 1\n+y = 2"
-    monkeypatch.setattr(cli, "load_settings", lambda: SETTINGS)
+    monkeypatch.setattr(cli, "load_settings", lambda: settings)
     monkeypatch.setattr(cli, "fetch_python_files", lambda url, token: ([ChangedFile("a.py", patch)], ["big.py"]))
+    monkeypatch.setattr(cli, "load_contents", lambda files, token: setattr(files[0], "content", content))
     monkeypatch.setattr(cli, "LLM", lambda settings: LLM(settings, transport=httpx.MockTransport(handler),
                                                          sleep=lambda s: None))
     return main(["https://github.com/o/r/pull/1"])
@@ -225,9 +315,10 @@ def run_cli(monkeypatch, handler):
 
 def test_cli_prints_findings_and_totals(monkeypatch, capsys):
     finding = {"line": 2, "severity": "high", "title": "Bad y", "explanation": "e", "suggestion": "s"}
-    assert run_cli(monkeypatch, lambda r: ok(json.dumps([finding]))) == 0
+    replies = [ok(json.dumps([finding])), ok('[{"id": 1, "real": true, "reason": "r"}]')]
+    assert run_cli(monkeypatch, lambda r: replies.pop(0)) == 0
     out, err = capsys.readouterr()
-    assert "[HIGH] a.py:2 Bad y" in out and "Skipped big.py" in out and "1 LLM call(s)" in out
+    assert "[HIGH bug] a.py:2 Bad y\n" in out and "Skipped big.py" in out and "2 LLM call(s)" in out
     assert "[1/1] a.py" in err
 
 
@@ -236,6 +327,34 @@ def test_cli_outage_is_not_reported_as_a_clean_pr(monkeypatch, capsys):
     out, err = capsys.readouterr()
     assert "Reviewed 0 of 1 part(s)" in out and "Not reviewed: a.py: LLM unavailable" in out
     assert "a.py FAILED" in err
+
+
+def test_cli_loads_files_and_verifies_with_the_main_model_only(monkeypatch, capsys):
+    """Main model down: the local fallback reviews, but must not decide what is a false alarm."""
+    hosts = []
+
+    def handler(request):
+        hosts.append(request.url.host)
+        finding = {"line": 2, "severity": "low", "title": "T", "explanation": "e", "suggestion": "s"}
+        return httpx.Response(503) if request.url.host == "llm.test" else ok(json.dumps([finding]))
+
+    assert run_cli(monkeypatch, handler, LOCAL) == 0
+    assert hosts.count("localhost") == 1 and "T (not verified)" in capsys.readouterr().out
+
+
+def test_cli_counts_false_alarms_and_names_unscanned_files(monkeypatch, capsys):
+    finding = {"line": 2, "severity": "high", "title": "Bad y", "explanation": "e", "suggestion": "s"}
+    replies = [ok(json.dumps([finding])), ok('[{"id": 1, "real": false, "reason": "r"}]')]
+    assert run_cli(monkeypatch, lambda r: replies.pop(0), content="") == 0
+    out = capsys.readouterr().out
+    assert "Found 0 issue(s); 1 more were removed as false alarms" in out
+    assert "Security scan did not cover: a.py" in out
+
+
+def test_cli_scans_the_loaded_text(monkeypatch, capsys):
+    run_cli(monkeypatch, lambda r: ok("[]"), content="import yaml\nyaml.load(y)")
+    out = capsys.readouterr().out
+    assert "[MEDIUM security] a.py:2 B506" in out and "did not cover" not in out
 
 
 def test_clean_strips_terminal_control_characters():
